@@ -1,0 +1,9 @@
+tmp/
+~$*
+._*
+.DS*
+__*/
+._*
+.~*
+*.~undo-tree~
+HKEY_CURRENT_USER*
