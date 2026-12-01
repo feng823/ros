@@ -1,0 +1,570 @@
+#+TITLE: Linux系统管理
+#+AUTHOR: 邵 峰
+#+DATE: \today
+#+INSTITUTE: 计算机与人工智能学院
+#+EMAIL:     shaosf@lnnu.edu.cn
+#+OPTIONS: H:3 num:nil toc:nil \n:nil @:t ::t |:t ^:t -:t f:t *:t <:t
+#+LATEX_CLASS: beamer
+#+LATEX_CLASS_OPTIONS: [presentation,notes=show]
+#+BEAMER_THEME: default
+#+COLUMNS: %40ITEM %10BEAMER_ENV(Env) %10BEAMER_ACT(Act) %4BEAMER_COL(Col) %8BEAMER_OPT(Opt)
+#+TAGS: [ noexport(n) experiment(e) ]
+#+DESCRIPTION: 尝试使用beamer写课件.
+# LANGUAGE:  cjk
+#+KEYWORDS: Linux
+#+BEAMER_FRAME_LEVEL: 2
+#+BEAMER_THEME: Madrid
+#+BEAMER_COLOR_THEME: beaver
+#+BEAMER_HEADER: \usepackage{ctex}
+#+BEAMER_HEADER: \usepackage{graphicx}
+#+BEAMER_HEADER: \usepackage{xcolor}
+#+BEAMER_HEADER: \usepackage{hyperref}
+#+BEAMER_HEADER: \usepackage{listings}
+#+BEAMER_HEADER: \usepackage{array}
+#+BEAMER_HEADER: \usepackage{booktabs}
+#+BEAMER_HEADER: \usepackage{tikz} % 精确定位
+#+BEAMER_THEME: Madrid
+#+BEAMER_COLOR_THEME: beaver
+
+
+* Linux系统管理
+** 课程目标
+*** 学习目标
+    - 掌握Linux系统管理工具的分类和用途
+    - 熟练使用常用系统管理命令
+    - 能够进行系统故障排查和性能优化
+
+*** 实践要求
+    - 能够独立完成系统监控任务
+    - 掌握系统维护的基本流程
+    - 具备初级系统管理员能力
+
+** 系统管理工具概述
+*** 什么是系统管理工具
+    - 用于监控、配置和维护Linux系统的软件
+    - 提供对硬件、软件资源的访问和控制
+    - 帮助管理员诊断和解决问题
+
+*** 工具分类
+    #+BEGIN_SRC
+    ┌─────────────────┐
+    │   进程管理      │ ps, top, kill, htop
+    ├─────────────────┤
+    │   文件系统管理  │ df, du, mount, find
+    ├─────────────────┤
+    │   网络管理      │ netstat, ip, iptables
+    ├─────────────────┤
+    │   包管理        │ apt, yum, pacman
+    ├─────────────────┤
+    │   系统服务管理  │ systemd, journalctl
+    ├─────────────────┤
+    │   系统监控      │ vmstat, iostat, sar
+    ├─────────────────┤
+    │   用户权限管理  │ useradd, chmod, sudo
+    └─────────────────┘
+    #+END_SRC
+
+** 系统服务管理（systemd）
+*** systemd概述
+    - 现代Linux系统的初始化系统
+    - 替代传统的SysVinit和Upstart
+    - 提供并行启动、依赖管理、服务监控
+
+*** 核心概念
+    - Unit（单元）：服务、挂载点、设备等系统资源
+    - Target（目标）：类似于运行级别的概念
+    - Service（服务）：后台运行的守护进程
+
+*** 服务管理命令
+    - 服务状态管理
+      #+BEGIN_SRC sh
+      systemctl start nginx          # 启动服务
+      systemctl stop nginx           # 停止服务
+      systemctl restart nginx        # 重启服务
+      systemctl reload nginx         # 重载配置
+      #+END_SRC
+
+    - 服务启用禁用
+      #+BEGIN_SRC sh
+      systemctl enable nginx         # 开机启动
+      systemctl disable nginx        # 禁用开机启动
+      systemctl is-enabled nginx     # 检查启用状态
+      #+END_SRC
+
+    - 服务状态查看
+      #+BEGIN_SRC sh
+      systemctl status nginx         # 查看服务状态
+      systemctl is-active nginx      # 检查运行状态
+      systemctl show nginx           # 显示服务属性
+      #+END_SRC
+
+*** 系统目标管理
+    - 目标操作
+      #+BEGIN_SRC sh
+      systemctl isolate multi-user.target  # 切换到多用户模式
+      systemctl set-default multi-user.target  # 设置默认目标
+      systemctl get-default                 # 查看默认目标
+      #+END_SRC
+
+    - 常用目标
+      #+BEGIN_SRC
+      graphical.target    # 图形界面模式
+      multi-user.target   # 多用户文本模式
+      rescue.target       # 救援模式
+      emergency.target    # 紧急模式
+      #+END_SRC
+
+*** 服务依赖管理
+    - 依赖关系查看
+      #+BEGIN_SRC sh
+      systemctl list-dependencies nginx      # 查看服务依赖
+      systemctl list-dependencies --reverse nginx  # 反向依赖
+      #+END_SRC
+
+    - 依赖关系配置
+      #+BEGIN_EXAMPLE
+      [Unit]
+      Description=My Service
+      After=network.target    # 在网络服务之后启动
+      Requires=network.target # 需要网络服务
+      Wants=nginx.service    # 希望启动nginx
+      #+END_EXAMPLE
+
+*** 系统日志管理（journalctl）
+    - 日志查看
+      #+BEGIN_SRC sh
+      journalctl -u nginx            # 查看服务日志
+      journalctl -f                  # 实时跟踪日志
+      journalctl --since "2025-10-22 09:00:00"  # 时间范围
+      journalctl --until "1 hour ago"           # 相对时间
+      #+END_SRC
+
+    - 日志过滤
+      #+BEGIN_SRC sh
+      journalctl -p err             # 只看错误日志
+      journalctl -k                 # 内核日志
+      journalctl _PID=1234         # 按进程ID过滤
+      journalctl _UID=1000         # 按用户ID过滤
+      #+END_SRC
+
+    - 日志维护
+      #+BEGIN_SRC sh
+      journalctl --disk-usage       # 查看日志磁盘使用
+      journalctl --vacuum-size=1G   # 限制日志大小为1G
+      journalctl --rotate           # 轮转日志
+      #+END_SRC
+
+*** 定时任务管理（systemd timer）
+    - 替代cron的现代方案
+      #+BEGIN_SRC sh
+      systemctl list-timers         # 查看所有定时器
+      systemctl status daily-backup.timer  # 查看定时器状态
+      #+END_SRC
+
+    - 定时器配置示例
+      #+BEGIN_EXAMPLE
+      # /etc/systemd/system/daily-backup.timer
+      [Timer]
+      OnCalendar=daily
+      Persistent=true
+
+      # /etc/systemd/system/daily-backup.service
+      [Service]
+      Type=oneshot
+      ExecStart=/usr/local/bin/backup.sh
+      #+END_EXAMPLE
+
+*** 系统资源控制（cgroups）
+    - 资源限制配置
+      #+BEGIN_SRC sh
+      systemctl set-property nginx.service CPUQuota=50%  # CPU限制
+      systemctl set-property nginx.service MemoryLimit=512M  # 内存限制
+      #+END_SRC
+
+    - 资源使用查看
+      #+BEGIN_SRC sh
+      systemd-cgtop                 # 实时查看cgroup资源使用
+      systemctl show nginx.service   # 查看服务资源限制
+      #+END_SRC
+
+*** 实战案例
+    - 创建自定义服务
+      #+BEGIN_EXAMPLE
+      # /etc/systemd/system/myapp.service
+      [Unit]
+      Description=My Custom Application
+      After=network.target
+
+      [Service]
+      Type=simple
+      User=myapp
+      ExecStart=/usr/local/bin/myapp
+      Restart=always
+      RestartSec=5
+
+      [Install]
+      WantedBy=multi-user.target
+      #+END_EXAMPLE
+
+    - 服务调试技巧
+      #+BEGIN_SRC sh
+      # 在前台测试服务
+      systemctl edit nginx.service --full --force
+      systemctl daemon-reload
+      systemctl start nginx.service
+      journalctl -u nginx -f
+      #+END_SRC
+
+** 进程管理工具
+*** 进程查看工具
+    - ps - 进程快照
+      #+BEGIN_SRC sh
+      ps aux                 # 查看所有进程详细信息
+      ps -ef                 # 完整格式显示
+      ps -e --forest         # 显示进程树
+      ps -u username         # 查看特定用户进程
+      #+END_SRC
+
+    - top/htop - 实时监控
+      #+BEGIN_SRC sh
+      top                    # 基础监控界面
+      htop                   # 增强版，支持鼠标操作
+      top -p 1234,5678       # 监控特定PID
+      htop -u www-data       # 监控特定用户进程
+      #+END_SRC
+
+*** 进程控制工具
+    - kill - 终止进程
+      #+BEGIN_SRC sh
+      kill 1234              # 正常终止（SIGTERM）
+      kill -9 1234           # 强制终止（SIGKILL）
+      kill -l                 # 查看所有信号
+      #+END_SRC
+
+    - pkill/killall - 按名称终止
+      #+BEGIN_SRC sh
+      pkill firefox          # 按进程名终止
+      killall chrome         # 终止所有同名进程
+      pkill -u baduser       # 终止用户所有进程
+      #+END_SRC
+
+** 文件系统管理工具
+*** 磁盘空间管理
+    - df - 磁盘使用统计
+      #+BEGIN_SRC sh
+      df -h                  # 人性化显示（GB/MB）
+      df -i                  # 查看inode使用情况
+      df -T                  # 显示文件系统类型
+      #+END_SRC
+
+    - du - 目录空间分析
+      #+BEGIN_SRC sh
+      du -sh /var/log        # 查看目录总大小
+      du -ah --max-depth=1   # 显示一级子目录详情
+      du -sh * | sort -hr    # 按大小排序显示
+      #+END_SRC
+
+*** 文件操作工具
+    - find - 高级文件查找
+      #+BEGIN_SRC sh
+      find /home -name "*.log" -mtime +7  # 7天前日志文件
+      find /var -size +100M              # 大于100M的文件
+      find . -type f -exec chmod 644 {} \; # 批量修改权限
+      #+END_SRC
+
+    - locate/updatedb - 快速文件查找
+      #+BEGIN_SRC sh
+      locate nginx.conf      # 快速查找文件
+      updatedb              # 更新文件数据库
+      locate -i "readme"    # 忽略大小写
+      #+END_SRC
+
+** 网络管理工具
+*** 网络状态监控
+    - netstat - 网络连接统计
+      #+BEGIN_SRC sh
+      netstat -tulpn         # 查看监听端口和进程
+      netstat -s             # 网络统计信息
+      netstat -r             # 路由表信息
+      #+END_SRC
+
+    - ss - 现代网络工具
+      #+BEGIN_SRC sh
+      ss -tunlp              # 替代netstat，更快速
+      ss -s                  # 连接统计摘要
+      ss -o state established # 查看已建立连接
+      #+END_SRC
+
+*** 网络配置工具
+    - ip - 多功能网络工具
+      #+BEGIN_SRC sh
+      ip addr show           # 显示IP地址
+      ip route show          # 显示路由表
+      ip link set eth0 up    # 启用网络接口
+      ip addr add 192.168.1.10/24 dev eth0  # 添加IP地址
+      #+END_SRC
+
+    - ping/traceroute - 网络诊断
+      #+BEGIN_SRC sh
+      ping google.com        # 测试网络连通性
+      traceroute 8.8.8.8     # 追踪网络路径
+      mtr google.com         # 实时路径追踪
+      #+END_SRC
+
+** 软件包管理工具
+*** APT (Debian/Ubuntu)
+    - 基础包管理操作
+      #+BEGIN_SRC sh
+      apt update            # 更新包列表
+      apt upgrade           # 升级所有包
+      apt install nginx     # 安装软件包
+      apt remove nginx      # 卸载软件包
+      apt autoremove        # 自动移除无用包
+      #+END_SRC
+
+    - 高级功能
+      #+BEGIN_SRC sh
+      apt search "web server"    # 搜索软件包
+      apt show nginx            # 显示包信息
+      apt list --upgradable     # 列出可升级包
+      apt-cache policy nginx    # 显示版本策略
+      #+END_SRC
+
+*** YUM/DNF (Red Hat/CentOS)
+    - DNF（YUM的下一代）
+      #+BEGIN_SRC sh
+      dnf install httpd        # 安装软件包
+      dnf update               # 更新系统
+      dnf groupinstall "Development Tools"  # 安装软件组
+      dnf history              # 查看操作历史
+      #+END_SRC
+
+*** Pacman (Arch Linux)
+    - Arch Linux包管理
+      #+BEGIN_SRC sh
+      pacman -Syu             # 同步并更新系统
+      pacman -S vim           # 安装软件包
+      pacman -Rs unneeded     # 移除包及依赖
+      pacman -Qs python       # 查询已安装包
+      #+END_SRC
+
+    - AUR助手（yay/paru）
+      #+BEGIN_SRC sh
+      yay -S visual-studio-code-bin  # 从AUR安装
+      paru -S google-chrome          # 使用paru安装
+      yay -Yc                        # 清理无用依赖
+      #+END_SRC
+
+** 系统监控工具
+*** 实时监控工具
+    - vmstat - 虚拟内存统计
+      #+BEGIN_SRC sh
+      vmstat 1 5             # 每1秒采样，共5次
+      vmstat -s              # 显示事件计数器
+      #+END_SRC
+
+    - iostat - I/O统计
+      #+BEGIN_SRC sh
+      iostat -x 1            # 详细磁盘I/O统计
+      iostat -c              # 只显示CPU统计
+      #+END_SRC
+
+*** 系统活动报告
+    - sar - 系统活动收集器
+      #+BEGIN_SRC sh
+      sar -u 1 5            # CPU使用率监控
+      sar -r 1 5            # 内存使用统计
+      sar -n DEV 1 5        # 网络接口统计
+      sar -f /var/log/sa/sa10  # 查看历史数据
+      #+END_SRC
+
+** 用户和权限管理
+*** 用户账户管理
+    - useradd/userdel - 用户管理
+      #+BEGIN_SRC sh
+      useradd -m -s /bin/bash john    # 创建用户
+      userdel -r john                 # 删除用户及家目录
+      usermod -aG sudo john           # 添加用户到sudo组
+      #+END_SRC
+
+    - passwd/chage - 密码管理
+      #+BEGIN_SRC sh
+      passwd john             # 设置用户密码
+      chage -l john           # 查看密码过期信息
+      chage -M 90 john        # 设置密码最长有效期
+      #+END_SRC
+
+*** 文件权限管理
+    - chmod - 权限设置
+      #+BEGIN_SRC sh
+      chmod 755 script.sh     # 数字模式设置权限
+      chmod u+x script.sh     # 符号模式添加执行权限
+      chmod -R 644 /var/www   # 递归设置目录权限
+      #+END_SRC
+
+    - chown/chgrp - 所有权管理
+      #+BEGIN_SRC sh
+      chown user:group file   # 改变所有者和组
+      chown -R www-data:www-data /var/www  # 递归修改
+      chgrp developers file   # 只改变组
+      #+END_SRC
+
+** 实战案例：系统故障排查
+*** 性能问题排查流程
+    #+BEGIN_SRC sh
+    # 1. 系统概览
+    uptime; free -h; df -h
+    
+    # 2. CPU和进程分析
+    top -b -n 1 | head -20
+    ps aux --sort=-%cpu | head -10
+    
+    # 3. 内存分析  
+    cat /proc/meminfo | grep -i "memfree\|memavailable"
+    ps aux --sort=-%mem | head -10
+    
+    # 4. 磁盘I/O分析
+    iostat -x 1 3
+    iotop -o
+    
+    # 5. 网络分析
+    ss -s
+    netstat -i
+    
+    # 6. 日志分析
+    journalctl --since "1 hour ago" | grep -i error
+    dmesg | tail -20
+    #+END_SRC
+
+*** systemd服务故障排查
+    - 服务启动失败
+      #+BEGIN_SRC sh
+      systemctl status nginx          # 查看详细错误信息
+      journalctl -u nginx -n 50      # 查看最近50条日志
+      systemctl reset-failed nginx   # 重置失败状态
+      #+END_SRC
+
+    - 依赖问题排查
+      #+BEGIN_SRC sh
+      systemctl list-dependencies nginx  # 检查依赖关系
+      systemctl cat nginx.service    # 查看服务文件内容
+      systemctl edit nginx.service   # 编辑服务配置
+      #+END_SRC
+
+** 最佳实践与技巧
+*** 性能优化技巧
+    - 定期清理日志文件
+    - 监控磁盘inode使用
+    - 设置合理的swap空间
+    - 优化文件系统挂载选项
+
+*** 安全最佳实践
+    - 定期更新系统补丁
+    - 使用密钥认证替代密码
+    - 配置防火墙规则
+    - 监控异常登录尝试
+
+*** systemd最佳实践
+    - 服务配置优化
+      #+BEGIN_SRC sh
+      # 限制服务资源使用
+      systemctl set-property nginx.service MemoryLimit=512M
+      # 配置服务自动重启
+      systemctl edit nginx.service
+      # 添加：Restart=always
+      #+END_SRC
+
+    - 日志管理优化
+      #+BEGIN_SRC sh
+      # 配置日志轮转和大小限制
+      journalctl --vacuum-time=1months  # 保留1个月日志
+      journalctl --vacuum-size=1G       # 限制日志大小为1G
+      #+END_SRC
+
+* 总结与练习
+  :PROPERTIES:
+  :BEAMER_ENV: slide
+  :END:
+
+** 知识总结
+  :PROPERTIES:
+  :BEAMER_ENV: frame
+  :END:
+
+    - 系统管理工具是Linux运维的基础
+    - systemd是现代Linux服务的核心管理系统
+    - 熟练组合使用工具能提高效率
+
+** 重点难点
+   :PROPERTIES:
+   :BEAMER_ENV: frame
+   :END:
+    - systemd服务管理和依赖关系
+    - 日志分析和故障排查
+    - 资源限制和性能优化
+
+** 课后练习
+   :PROPERTIES:
+   :BEAMER_ENV: frame
+   :END:
+    - 创建自定义systemd服务
+    - 配置服务资源限制和自动重启
+    - 分析系统日志定位问题
+    - 实践服务依赖关系管理
+
+** 扩展阅读
+*** 官方文档
+    - [[https://systemd.io/][systemd官方文档]] - 完整的系统文档和API参考
+    - [[https://www.freedesktop.org/software/systemd/man/][systemd手册页]] - 所有systemd工具的手册页
+    - [[https://www.kernel.org/doc/html/latest/admin-guide/systemd.html][Linux内核systemd指南]] - 内核层面的集成文档
+
+*** 发行版特定文档
+    - [[https://wiki.archlinux.org/title/systemd][Arch Linux systemd Wiki]] - Arch Linux特有的配置和最佳实践
+    - [[https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/9/html/managing_services_with_systemd/index][Red Hat systemd管理指南]] - 企业级Linux的详细指南
+    - [[https://ubuntu.com/server/docs/service-management][Ubuntu服务管理文档]] - Ubuntu系统的服务管理说明
+    - [[https://docs.fedoraproject.org/en-US/quick-docs/understanding-and-administering-systemd/index.html][Fedora systemd管理]] - Fedora系统的快速入门指南
+
+*** 在线教程和社区资源
+    - [[https://www.digitalocean.com/community/tutorials/how-to-use-systemctl-to-manage-systemd-services-and-units][DigitalOcean systemd教程]] - 实用的操作指南和示例
+    - [[https://linuxconfig.org/tag/systemd][LinuxConfig systemd教程]] - 详细的配置示例和解释
+    - [[https://www.linode.com/docs/guides/using-systemd/][Linode systemd指南]] - 云环境下的systemd使用
+    - [[https://stackoverflow.com/questions/tagged/systemd][Stack Overflow systemd问题]] - 社区问答和故障解决
+
+*** 书籍推荐
+    - [[https://www.oreilly.com/library/view/systemd-for-administrators/9781491929905/][《Systemd for Administrators》]] - O'Reilly的系统管理指南
+    - [[https://www.packtpub.com/product/mastering-systemd/9781785884566][《Mastering Systemd》]] - Packt出版的深入学习指南
+    - [[https://nostarch.com/tlcl2][《The Linux Command Line》]] - 包含systemd基础的命令行教程
+
+*** 视频教程
+    - [[https://www.youtube.com/results?search_query=systemd+tutorial][YouTube systemd教程]] - 各种视频教学资源
+    - [[https://linuxacademy.com/course/linux-service-management-with-systemd/][Linux Academy systemd课程]] - 专业的在线视频课程
+    - [[https://www.pluralsight.com/courses/systemd-linux-services][Pluralsight systemd课程]] - 付费但高质量的深度课程
+
+*** 实践项目和实验室
+    - [[https://github.com/systemd/systemd][systemd源代码]] - 在GitHub上查看和贡献代码
+    - [[https://www.katacoda.com/courses/linux/systemd][Katacoda systemd实验室]] - 交互式的在线练习环境
+    - [[https://labs.play-with-docker.com/][Play with Docker]] - 在容器中实践systemd管理
+    - [[https://www.vagrantup.com/][Vagrant]] - 创建可重复的systemd测试环境
+
+*** 社区和论坛
+    - [[https://lists.freedesktop.org/mailman/listinfo/systemd-devel][systemd开发邮件列表]] - 参与开发和讨论
+    - [[https://www.reddit.com/r/linuxadmin/][Reddit Linux管理社区]] - 系统管理员的经验分享
+    - [[https://serverfault.com/questions/tagged/systemd][Server Fault systemd问题]] - 专业的系统管理问答
+    - [[https://unix.stackexchange.com/questions/tagged/systemd][Unix & Linux Stack Exchange]] - Unix系统相关问答
+
+*** 博客和深度文章
+    - [[https://0pointer.net/blog/][Lennart Poettering的博客]] - systemd创始人的技术文章
+    - [[https://www.linuxjournal.com/tag/systemd][Linux Journal systemd文章]] - 专业Linux杂志的技术深度文章
+    - [[https://www.2daygeek.com/category/systemd/][2DayGeek systemd教程]] - 实用的操作指南和技巧
+    - [[https://www.cyberciti.biz/tag/systemd/][nixCraft systemd指南]] - 长期更新的技术博客
+
+*** 认证和培训
+    - [[https://www.lpi.org/our-certifications/exam-101-objectives][LPIC-1认证]] - 包含systemd基础的Linux认证
+    - [[https://www.redhat.com/en/services/certification/rhcsa][RHCSA认证]] - Red Hat认证系统管理员
+    - [[https://training.linuxfoundation.org/training/devops-and-sre-fundamentals/][Linux基金会培训]] - 包含现代系统管理的专业培训
+
+*** 工具和实用程序
+    - [[https://github.com/ibusuki/systemd-manager][systemd-manager]] - systemd的图形化管理工具
+    - [[https://github.com/CanonicalLtd/systemd-ui][systemd-ui]] - 官方的Web界面管理工具
+    - [[https://github.com/facebookincubator/systemd-nspawn][systemd-nspawn]] - 轻量级容器管理工具
+    - [[https://github.com/systemd/systemd-journal-gatewayd][systemd-journal-gatewayd]] - 日志远程访问工具

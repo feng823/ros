@@ -1,0 +1,173 @@
+#+TITLE: Linux用户空间软件架构
+#+AUTHOR: 邵峰
+#+DATE: 2025-10-22
+#+OPTIONS: H:3 num:nil toc:nil \n:nil @:t ::t |:t ^:t -:t f:t *:t <:t
+#+LATEX_CLASS: beamer
+#+LATEX_CLASS_OPTIONS: [presentation]
+#+BEAMER_THEME: default
+#+COLUMNS: %40ITEM %10BEAMER_ENV(Env) %10BEAMER_ACT(Act) %4BEAMER_COL(Col) %8BEAMER_OPT(Opt)
+# LANGUAGE:  cjk
+#+KEYWORDS: Linux
+#+BEAMER_FRAME_LEVEL: 2
+#+BEAMER_THEME: Madrid
+#+BEAMER_COLOR_THEME: beaver
+#+BEAMER_HEADER: \usepackage{ctex}
+#+BEAMER_HEADER: \usepackage{graphicx}
+#+BEAMER_HEADER: \usepackage{xcolor}
+#+BEAMER_HEADER: \usepackage{hyperref}
+#+BEAMER_HEADER: \usepackage{listings}
+#+BEAMER_HEADER: \usepackage{array}
+#+BEAMER_HEADER: \usepackage{booktabs}
+#+BEAMER_HEADER: \usepackage{tikz} % 精确定位
+
+
+* Linux用户空间软件架构
+** 用户空间架构概述
+*** 用户空间的定义与作用
+    - 应用程序运行环境（Ring 3权限）
+    - 通过系统调用与内核交互
+    - 提供丰富的软件生态系统
+
+*** 架构层次模型
+    #+BEGIN_SRC
+    ┌─────────────────┐
+    │   应用程序层     │ 用户程序、桌面应用
+    ├─────────────────┤
+    │   运行时环境     │ 解释器、虚拟机
+    ├─────────────────┤
+    │   系统服务层     │ 守护进程、系统服务
+    ├─────────────────┤
+    │   系统库层       │ glibc、动态链接库
+    ├─────────────────┤
+    │   系统调用接口   │ 用户/内核边界
+    └─────────────────┘
+    #+END_SRC
+
+** 核心组件详解
+*** 系统库层 (System Libraries)
+    - GNU C Library (glibc)
+      - 标准C函数实现
+      - 系统调用封装
+      - 内存管理、字符串处理
+
+    - 专用功能库
+      - 数学库 (libm)
+      - 线程库 (libpthread)
+      - 网络库 (libsocket)
+      - 图形库 (OpenGL, GTK, Qt)
+
+*** 运行时环境 (Runtime Environments)
+    - 解释型语言环境
+      - Python解释器 (CPython)
+      - Java虚拟机 (JVM)
+      - Node.js运行时
+
+    - 虚拟化环境
+      - Docker容器运行时
+      - 语言虚拟机 (Erlang VM, .NET CLR)
+
+*** 系统服务层 (System Services)
+    - 守护进程 (Daemons)
+      - systemd (init系统)
+      - sshd (远程登录)
+      - httpd (Web服务)
+
+    - 桌面环境服务
+      - D-Bus消息总线
+      - 音频服务 (PulseAudio)
+      - 显示服务 (X11/Wayland)
+
+*** 应用程序层 (Applications)
+    - 命令行工具
+      - GNU Core Utilities
+      - 文本处理工具 (grep, sed, awk)
+      - 系统管理工具 (ps, top, df, du)
+
+    - 图形界面应用
+      - 办公套件 (LibreOffice)
+      - 浏览器 (Firefox, Chrome)
+      - 多媒体应用
+
+** 用户空间软件交互机制
+*** 进程间通信 (IPC)
+    - 管道 (Pipes) 和命名管道 (FIFO)
+    - 消息队列 (Message Queues)
+    - 共享内存 (Shared Memory)
+    - 信号量 (Semaphores)
+
+*** 动态链接与加载
+    - 动态链接器 (ld.so)
+    - 共享库加载机制
+    - 符号解析过程
+
+*** 桌面环境集成
+    - D-Bus系统总线
+    - 桌面通知机制
+    - 文件管理器集成
+
+** 架构特点与优势
+*** 模块化设计
+    - 组件松耦合
+    - 可替换性（如不同的桌面环境）
+    - 标准化接口
+
+*** 安全性机制
+    - 用户权限隔离
+    - 能力机制 (Capabilities)
+    - 命名空间隔离
+
+*** 可扩展性
+    - 插件架构支持
+    - 动态模块加载
+    - 热插拔设备支持
+
+** 实际案例分析
+*** Web服务器架构示例
+    #+BEGIN_SRC
+    用户请求 → nginx → FastCGI → PHP解释器 → 数据库客户端
+              │        │          │           │
+          网络库   进程通信     系统调用    网络通信
+    #+END_SRC
+
+*** 桌面应用启动流程
+    - 用户点击图标
+    - 桌面环境启动进程
+    - 动态链接器加载依赖库
+    - 应用初始化并进入事件循环
+
+** 发展趋势与挑战
+*** 容器化技术影响
+    - 用户空间隔离加强
+    - 微服务架构普及
+    - 应用打包标准化
+
+*** 安全性演进
+    - 沙箱技术应用
+    - 权限精细化控制
+    - 内存安全保护
+
+*** 性能优化方向
+    - 启动时间优化
+    - 内存占用减少
+    - 响应速度提升
+
+* 教学重点与互动
+** 重点概念
+    1. 用户空间与内核空间的权限边界
+    2. 动态链接与库依赖关系
+    3. 进程间通信机制
+
+** 难点解析
+    1. 系统调用封装过程
+    2. 共享库版本兼容性
+    3. 桌面环境复杂性
+
+** 课堂讨论题
+    - 为什么Linux用户空间软件如此多样化？
+    - 系统库在软件运行中起什么作用？
+    - 容器技术与传统进程隔离有何不同？
+
+** 实践任务
+    - 使用ldd命令分析程序依赖
+    - 通过strace追踪系统调用
+    - 编写简单的进程间通信程序

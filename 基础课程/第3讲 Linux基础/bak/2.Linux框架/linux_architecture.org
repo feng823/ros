@@ -1,0 +1,158 @@
+#+TITLE: Linux操作系统介绍
+#+AUTHOR: 邵 峰
+#+INSTITUTE: 计算机与人工智能学院
+#+DATE: \today
+#+EMAIL:     shaosf@lnnu.edu.cn
+#+OPTIONS: H:3 num:nil toc:nil \n:nil @:t ::t |:t ^:t -:t f:t *:t <:t
+#+LATEX_CLASS: beamer
+#+LATEX_CLASS_OPTIONS: [presentation]
+#+BEAMER_THEME: default
+#+COLUMNS: %40ITEM %10BEAMER_ENV(Env) %10BEAMER_ACT(Act) %4BEAMER_COL(Col) %8BEAMER_OPT(Opt)
+#+TAGS: [ noexport(n) experiment(e) ]
+#+DESCRIPTION: 尝试使用beamer写课件.
+# LANGUAGE:  cjk
+#+KEYWORDS: Linux
+#+BEAMER_FRAME_LEVEL: 2
+#+BEAMER_THEME: Madrid
+#+BEAMER_COLOR_THEME: beaver
+#+BEAMER_HEADER: \usepackage{ctex}
+#+BEAMER_HEADER: \usepackage{graphicx}
+#+BEAMER_HEADER: \usepackage{xcolor}
+#+BEAMER_HEADER: \usepackage{hyperref}
+#+BEAMER_HEADER: \usepackage{listings}
+#+BEAMER_HEADER: \usepackage{array}
+#+BEAMER_HEADER: \usepackage{booktabs}
+#+BEAMER_HEADER: \usepackage{tikz} % 精确定位
+
+
+* 第2学时 Linux系统组成与架构
+** 子课时1：用户空间与内核空间的协同机制
+
+*** Linux系统架构
+    :PROPERTIES:
+    :BEAMER_ENV: frame
+    :END:
+    #+begin_export latex
+    \includegraphics[width=0.5\linewidth]{linux_framework.pdf}
+    #+end_export
+    
+*** 内核空间
+    :PROPERTIES:
+    :BEAMER_ENV: frame
+    :END:
+
+    - 直接管理硬件资源（CPU/内存/外设）
+    - 通过系统调用提供统一接口
+    - 示例：进程调度、中断处理
+
+*** 用户空间
+    :PROPERTIES:
+    :BEAMER_ENV: frame
+    :END:
+    - 应用程序运行环境（bash/python等）
+    - 依赖内核权限执行特权操作
+*** 交互流程
+    :PROPERTIES:
+    :BEAMER_ENV: frame
+    :END:
+    - 用户程序 → 系统调用 → 内核服务 → 硬件操作
+    - 案例演示：`strace` 追踪命令的系统调用
+*** 教学重点
+    :PROPERTIES:
+    :BEAMER_ENV: frame
+    :END:
+    - 理解内核与用户空间的隔离机制
+*** 互动问题
+    :PROPERTIES:
+    :BEAMER_ENV: frame
+    :END:
+    - 为什么需要保护内核空间？（安全/稳定性）
+
+** 子课时2：Linux内核的模块化架构
+*** 核心子系统
+    :PROPERTIES:
+    :BEAMER_ENV: frame
+    :END:
+       1. 进程管理：调度算法（CFS）、进程间通信（IPC）
+       2. 内存管理：虚拟内存、页表机制
+       3. 文件系统：VFS抽象层、Ext4/XFS特性对比
+       4. 设备驱动：字符设备 vs 块设备
+*** 动态模块加载
+    :PROPERTIES:
+    :BEAMER_ENV: frame
+    :END:
+    - `insmod` / `rmmod` 命令实战
+    - 案例：热插拔USB设备的自动识别
+*** 教学难点
+    :PROPERTIES:
+    :BEAMER_ENV: frame
+    :END:
+    - 内存分页机制的可视化解释
+*** 扩展阅读
+    :PROPERTIES:
+    :BEAMER_ENV: frame
+    :END:
+    - LWN.net内核开发专栏文章精选
+
+** 子课时3：Shell与命令行生态解析
+*** Shell的核心作用
+    :PROPERTIES:
+    :BEAMER_ENV: frame
+    :END:
+    - 用户与内核的交互桥梁
+    - 支持脚本自动化（Bash/Zsh语法对比）
+
+*** 常用命令分类
+    :PROPERTIES:
+    :BEAMER_ENV: frame
+    :END:
+    - 文件操作：`ls`, `cp`, `find`
+    - 文本处理：`grep`, `awk`, `sed`
+    - 系统监控：`top`, `htop`, `iotop`
+
+*** 实战演练
+    :PROPERTIES:
+    :BEAMER_ENV: frame
+    :END:
+    - 通过管道组合命令实现复杂任务
+    - 编写简单Shell脚本（计算目录大小）
+
+*** 互动练习
+    :PROPERTIES:
+    :BEAMER_ENV: frame
+    :END:
+    - 统计当前目录下所有文本文件的行数
+
+** 子课时4：文件系统分层与FHS标准
+*** 文件系统哲学
+    :PROPERTIES:
+    :BEAMER_ENV: frame
+    :END:
+     - "Everything is a file" 的实际应用
+     - 设备文件（/dev）、配置文件（/etc）等特殊目录
+*** FHS标准解析
+    - `/bin` vs `/usr/bin` 的区别
+    - 动态库路径（/lib vs /usr/lib）
+*** 实际案例
+    :PROPERTIES:
+    :BEAMER_ENV: frame
+    :END:
+
+    - 修复损坏的GRUB引导文件
+    - 自定义启动脚本放置位置
+
+*** 扩展思考
+    :PROPERTIES:
+    :BEAMER_ENV: frame
+    :END:
+
+    - 容器化时代FHS标准的挑战
+
+* 课程衔接提示
+** 下一学时预告（第3学时）
+   :PROPERTIES:
+   :BEAMER_ENV: frame
+   :END:
+
+   - 发行版差异对比（Debian vs Red Hat）
+   - 包管理器原理（APT/DNF的工作机制）

@@ -1,0 +1,401 @@
+\documentclass[aspectratio=169, 12pt]{beamer}
+\usepackage[UTF8, noindent]{ctex}
+\usepackage{amsmath, amsfonts, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{multicol}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{tikzscale}
+
+\usetheme{Madrid}
+\usecolortheme{beaver}
+
+%\setbeamertemplate{footline}[frame number]
+%\setbeamertemplate{navigation symbols}{}
+
+\title{Linux桌面系统架构解析}
+%\subtitle{计算机操作系统专题}
+\author{邵  峰}
+\date{\today}
+\institute{计算机与人工智能学院}
+
+\AtBeginSection[]
+{
+  \begin{frame}{目录}
+     \scriptsize
+    \tableofcontents[currentsection, hideallsubsections]
+  \end{frame}
+}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\section{引言}
+\begin{frame}{Linux桌面架构的重要性}
+  \begin{itemize}
+    \item Linux桌面系统是开源生态的核心组成部分
+    \item 分层架构设计保证了系统的稳定性和灵活性
+    \item 理解架构有助于深入掌握操作系统原理
+    \item 为系统定制、性能优化和问题诊断提供基础
+  \end{itemize}
+\end{frame}
+
+\section{Linux桌面架构分层模型}
+\begin{frame}{六层架构概述}
+  \begin{columns}[T]
+    % 左侧栏 - 文本列表
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}
+        \item \textbf{硬件抽象层}：管理硬件设备和驱动
+        \item \textbf{显示服务器}：图形显示的核心枢纽
+        \item \textbf{显示管理器}：图形化登录和会话管理
+        \item \textbf{窗口管理器/合成器}：窗口管理和视觉效果
+        \item \textbf{桌面环境}：完整的用户交互体验
+        \item \textbf{应用程序层}：具体功能实现
+      \end{itemize}
+    \end{column}
+
+    % 右侧栏 - 图像
+    \begin{column}{0.48\textwidth}
+      \begin{figure}[h]
+        \centering
+        %\includegraphics[width=0.9\textwidth]{desktop_architecture.tikz}
+        %\resizebox{0.8\textwidth}{!}{\input{desktop_architecture.tex}}
+        \includegraphics[width=0.7\linewidth]{desktop_architecture.pdf}
+%        \caption{Linux桌面系统分层架构}
+      \end{figure}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\section{各层详细解析}
+\subsection{硬件抽象层}
+\begin{frame}{硬件抽象层（Hardware Abstraction Layer）}
+  \begin{block}{核心职责}
+    \begin{itemize}
+      \item 硬件兼容性：将显卡、输入设备等硬件操作抽象为统一接口
+      \item 驱动管理：加载并管理硬件驱动，确保系统正确控制硬件
+    \end{itemize}
+  \end{block}
+
+  \begin{block}{关键组件}
+    \begin{itemize}
+      \item Linux内核：通过DRM/KMS管理显卡，evdev接口管理输入设备
+      \item 固件/BIOS：提供硬件初始化和低级控制功能
+      \item 显卡驱动：可选用开源驱动或闭源驱动
+    \end{itemize}
+  \end{block}
+
+  \begin{alertblock}{可替换性}
+    显卡驱动可根据需求替换，输入设备驱动通常由内核维护
+  \end{alertblock}
+\end{frame}
+
+\subsection{显示服务器}
+\begin{frame}{显示服务器（Display Server）}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{X11窗口系统}
+        \begin{itemize}
+          \item 传统显示服务器，历史悠久
+          \item 支持网络透明性
+          \item 协议相对复杂
+          \item 广泛兼容各类应用
+        \end{itemize}
+      \end{block}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Wayland}
+        \begin{itemize}
+          \item 现代显示协议，设计简洁
+          \item 安全性更高，避免X11的安全问题
+          \item 逐渐成为主流
+          \item 通过Xwayland兼容X11应用
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+
+  \vspace{1em}
+  \begin{exampleblock}{职责}
+    管理窗口的创建、销毁、位置关系，协调图形渲染，输入事件分发
+  \end{exampleblock}
+\end{frame}
+
+% 新增显示管理器小节
+\subsection{显示管理器}
+\begin{frame}{显示管理器（Display Manager）}
+  \scriptsize
+  \begin{block}{核心功能}
+    \begin{itemize}
+      \item \textbf{图形化登录界面}：提供用户认证和会话选择
+      \item \textbf{会话管理}：启动、维护和终止用户桌面会话
+      \item \textbf{多用户支持}：支持多用户同时登录（通过不同虚拟终端）
+      \item \textbf{自动登录}：配置特定用户自动登录功能
+    \end{itemize}
+  \end{block}
+
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{主流显示管理器}
+        \begin{itemize}
+          \item \textbf{GDM}：GNOME显示管理器，现代简洁
+          \item \textbf{SDDM}：KDE Plasma默认，Qt技术栈
+          \item \textbf{LightDM}：轻量级，高度模块化
+          \item \textbf{XDM}：X显示管理器，经典但功能基础
+        \end{itemize}
+      \end{block}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{工作流程}
+        \begin{enumerate}
+          \item 系统启动后初始化显示
+          \item 显示登录界面
+          \item 验证用户凭证
+          \item 启动选择的桌面环境
+        \end{enumerate}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{显示管理器配置与定制}
+  \begin{block}{配置文件位置}
+    \begin{itemize}
+      \item \texttt{/etc/gdm3/} - GDM配置文件目录
+      \item \texttt{/etc/lightdm/} - LightDM配置文件
+      \item \texttt{/usr/share/xsessions/} - 可用桌面会话定义
+      \item \texttt{/usr/share/wayland-sessions/} - Wayland会话定义
+    \end{itemize}
+  \end{block}
+
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{常见定制选项}
+        \begin{itemize}
+          \item 主题和背景图片
+          \item 自动登录设置
+          \item 默认会话选择
+          \item 无障碍功能选项
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{安全考虑}
+        \begin{itemize}
+          \item 显示管理器运行在特权模式
+          \item 需要正确处理用户认证
+          \item 防止暴力破解攻击
+          \item 会话隔离和资源限制
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\subsection{窗口管理器/合成器}
+\begin{frame}{窗口管理器/合成器}
+  \begin{table}
+    \caption{主流窗口管理器对比}
+    \begin{tabular}{p{0.25\textwidth}p{0.3\textwidth}p{0.35\textwidth}}
+      \toprule
+      \textbf{窗口管理器} & \textbf{桌面环境} & \textbf{特点} \\
+      \midrule
+      Metacity & GNOME（早期） & 轻量级，稳定，资源占用少 \\
+      Mutter & GNOME（现代） & 支持Wayland，集成合成功能 \\
+      KWin & KDE Plasma & 特效丰富，高度可定制 \\
+      i3/Sway & 平铺式管理 & 键盘驱动，效率高 \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+
+  \begin{block}{核心功能}
+    \begin{itemize}
+      \item 窗口管理：布局、装饰、焦点切换
+      \item 合成渲染：将多个窗口合成为最终图像
+      \item 输入处理：捕获并分发键盘、鼠标事件
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\subsection{桌面环境}
+\begin{frame}{桌面环境（Desktop Environment）}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{主流桌面环境}
+        \begin{itemize}
+          \item GNOME：基于GTK，现代简洁
+          \item KDE Plasma：基于Qt，高度可定制
+          \item Xfce：轻量级，适合老旧硬件
+          \item Budgie：设计类似macOS
+        \end{itemize}
+      \end{block}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{block}{组成要素}
+        \begin{itemize}
+          \item 窗口管理器
+          \item 文件管理器
+          \item 面板和启动器
+          \item 系统设置工具
+          \item 应用程序套件
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+
+  \vspace{1em}
+  \begin{exampleblock}{与显示管理器关系}
+    桌面环境通过显示管理器启动，显示管理器提供登录界面并管理桌面会话的生命周期
+  \end{exampleblock}
+\end{frame}
+
+\subsection{应用程序层}
+\begin{frame}{应用程序层}
+  \begin{block}{应用类型}
+    \begin{itemize}
+      \item GTK应用：GIMP、Firefox（部分版本）、GNOME工具
+      \item Qt应用：LibreOffice、KDE工具、Deepin商店
+      \item 跨平台应用：Chrome、VS Code（基于Electron等框架）
+    \end{itemize}
+  \end{block}
+
+  \begin{exampleblock}{跨工具包兼容性}
+    \begin{itemize}
+      \item 应用程序可跨工具包运行
+      \item 通过主题系统保持视觉一致性
+      \item 如GTK应用在KDE下可通过kvantum适配Qt主题
+    \end{itemize}
+  \end{exampleblock}
+\end{frame}
+
+\section{架构协作实例分析}
+\begin{frame}{实例分析：从启动到桌面}
+  \begin{enumerate}
+    \item<1-> \textbf{硬件抽象层}：内核初始化显卡驱动，建立显示输出
+    \item<2-> \textbf{显示服务器}：X11或Wayland服务启动，准备图形环境
+    \item<3-> \textbf{显示管理器}：GDM显示登录界面，等待用户输入
+    \item<4-> \textbf{桌面环境}：用户认证成功后，启动GNOME桌面会话
+    \item<5-> \textbf{窗口管理器}：Mutter接管窗口管理和合成
+    \item<6-> \textbf{应用程序}：用户启动应用，完成整个流程
+  \end{enumerate}
+
+  \vspace{1em}
+  \uncover<7->{
+  \begin{alertblock}{协作关键}
+    显示管理器作为用户入口点，协调各层组件的启动顺序和会话管理
+  \end{alertblock}}
+\end{frame}
+
+\section{与其他系统的对比}
+\begin{frame}{与Android、ChromeOS的对比}
+  \begin{table}
+    \caption{Linux发行版与Android、ChromeOS的UI架构对比}
+    \begin{tabular}{p{0.25\textwidth}p{0.25\textwidth}p{0.25\textwidth}p{0.15\textwidth}}
+      \toprule
+      \textbf{Linux桌面发行版} & \textbf{Android} & \textbf{ChromeOS} & \textbf{显示管理器} \\
+      \midrule
+      标准Linux内核 & 定制Linux内核 & Gentoo Linux基础 & 有独立组件 \\
+      X11/Wayland图形堆栈 & SurfaceFlinger等 & Freon图形堆栈 & 集成在系统中 \\
+      丰富的桌面环境 & 移动端优化的UI & 基于Chromium的UI & 无独立组件 \\
+      广泛的应用生态 & Android应用生态 & PWA/web应用为主 & - \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+
+  \begin{exampleblock}{关键差异}
+    Linux桌面系统的显示管理器是独立组件，而移动系统通常将其功能集成到系统UI中
+  \end{exampleblock}
+\end{frame}
+
+\section{自定义与扩展}
+\begin{frame}{桌面自定义实践}
+  \scriptsize
+  \begin{block}{显示管理器定制}
+    \begin{itemize}
+      \item 更换登录界面主题和背景
+      \item 配置自动登录或延迟登录
+      \item 切换不同的显示管理器（如GDM→LightDM）
+      \item 调整虚拟终端数量和配置
+    \end{itemize}
+  \end{block}
+
+  \begin{block}{轻度自定义}
+    \begin{itemize}
+      \item 主题、图标、字体修改
+      \item GNOME：gnome-tweaks工具
+      \item KDE Plasma：系统设置→外观
+    \end{itemize}
+  \end{block}
+
+  \begin{block}{中度自定义}
+    \begin{itemize}
+      \item 替换窗口管理器（如安装i3）
+      \item 通过登录界面选择会话类型
+      \item 配置文件调整窗口布局、快捷键
+    \end{itemize}
+  \end{block}
+
+  \begin{block}{深度自定义}
+    \begin{itemize}
+      \item 安装多个桌面环境
+      \item 混合使用不同组件
+      \item 如GNOME中使用KDE的Dolphin文件管理器
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\section{总结与展望}
+\begin{frame}{Linux桌面架构核心优势}
+  \begin{block}{架构设计原则}
+    \begin{itemize}
+      \item \textbf{分层设计}：各层职责明确，通过接口协作
+      \item \textbf{标准化接口}：保证组件的可替换性和互操作性
+      \item \textbf{显示管理器独立}：提供统一的登录和会话管理入口
+      \item \textbf{底层稳定}：硬件抽象和显示服务器确保基础稳固
+      \item \textbf{上层灵活}：窗口管理器、桌面环境可自由替换
+    \end{itemize}
+  \end{block}
+
+  \begin{exampleblock}{生态价值}
+    显示管理器作为用户交互的第一入口，其独立设计使得登录体验可以独立于桌面环境进行定制
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{未来发展趋势}
+  \begin{itemize}
+    \item Wayland逐渐取代X11成为显示服务器标准
+    \item 显示管理器与桌面环境更深度的集成
+    \item 生物识别认证集成到显示管理器
+    \item 跨设备同步和云集成增强
+    \item 安全性和沙盒机制强化
+    \item 人工智能集成和智能化功能
+  \end{itemize}
+
+  \vspace{1em}
+  \begin{alertblock}{教学意义}
+    理解显示管理器在Linux桌面架构中的位置和作用，有助于学生掌握系统启动流程和会话管理机制
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}
+  \centering
+  \Huge
+  谢谢！\\
+  \vspace{1em}
+  \large
+  问答环节
+\end{frame}
+
+\end{document}

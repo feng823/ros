@@ -1,0 +1,48 @@
+digraph LinuxShellArchitecture {
+    rankdir=LR;
+    node [shape=box, style=filled, fontname="Consolas"];
+    edge [color=gray50, penwidth=2];
+
+    # 核心组件定义
+    Kernel [label="Linux内核", fillcolor="#4A90D9"];  # 颜色值建议加引号
+    Shell [label="Shell解释器\n(Bash/Zsh等)", fillcolor="#82CA9D"];
+    VFS [label="虚拟文件系统\n(VFS)", fillcolor="#FFB347"];
+    Proc [label="进程管理", fillcolor="#9966CC"];
+    SysCall [label="系统调用接口", fillcolor="#FF6B6B"];
+
+    # 架构连接关系
+    Kernel -> Shell [xlabel="系统调用接口\n(syscall)"];
+    Shell -> VFS [xlabel="文件操作\n(open/read/write)"];
+    Shell -> Proc [xlabel="进程控制\n(fork/exec/wait)"];
+    VFS -> Proc [xlabel="挂载点管理\n(mount/umount)"];
+    Proc -> SysCall [xlabel="内核态交互"];
+
+    # 具体Shell类型
+    subgraph cluster_ShellTypes {
+        label="常见Shell类型";
+        style=filled;
+        color="#E6F3FF";  # 颜色值建议加引号
+        Bash [label="Bash", shape=ellipse];
+        Zsh [label="Zsh", shape=ellipse];
+        Dash [label="Dash", shape=ellipse];
+        Ksh [label="Ksh", shape=ellipse];
+    }
+
+    # 文件系统示例
+    subgraph cluster_FS {
+        label="文件系统示例";
+        style=filled;
+        color="#FFF3E6";  # 颜色值建议加引号
+        Ext4 [label="ext4", shape=record];
+        XFS [label="XFS", shape=record];
+        Btrfs [label="Btrfs", shape=record];
+    }
+
+    # 网络协议栈
+    Network [label="网络协议栈\n(TCP/IP/Socket)", fillcolor="#C2E1C2"];
+    Shell -> Network [xlabel="socket系统调用"];
+
+    # 进程间通信
+    IPC [label="IPC机制\n(管道/信号/共享内存)", fillcolor="#D9B3FF"];
+    Shell -> IPC [xlabel="进程通信接口"];
+}

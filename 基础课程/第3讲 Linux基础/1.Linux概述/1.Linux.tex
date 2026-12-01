@@ -1,0 +1,337 @@
+\documentclass[10pt]{beamer}
+\usetheme{Madrid}
+\usecolortheme{whale}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{ctex} 
+
+
+\title{Linux操作系统：开源世界的基石}
+\author{邵   峰}
+\institute{计算机与人工智能学院}
+\date{\today}
+
+\begin{document}
+
+\frame{\titlepage}
+
+\begin{frame}{本课学习目标}
+    \begin{itemize}
+        \item \textbf{知识目标：}了解Linux操作系统的起源、发展历程及其核心特性
+        \item \textbf{能力目标：}能够理解Linux与其他操作系统的主要区别，并能根据应用场景初步判断Linux的优势所在
+        \item \textbf{素养目标：}初步建立对开源文化、社区协作的理解，认识到Linux在技术创新和创业活动中的基础平台价值
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{什么是Linux？}
+    \begin{block}{基本定义}
+        \begin{itemize}
+            \item Linux是一个\textbf{开源的、类Unix的操作系统内核}
+            \item 准确称呼：\textbf{GNU/Linux系统}（包含Linux内核 + GNU工具和库）
+            \item 以\textbf{稳定性、安全性和灵活性}著称的信息技术基础组件
+        \end{itemize}
+    \end{block}
+    
+    \begin{block}{创始人与起源}
+        \begin{itemize}
+            \item \textbf{林纳斯·托瓦兹（Linus Torvalds）}，芬兰大学生
+            \item 开发时间：\textbf{1991年}，出于个人兴趣和学习目的
+            \item 名字来源：Linus + Unix
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+\begin{frame}{Linux的起源与发展}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{发展历程}
+                \begin{itemize}
+                    \item \textbf{初衷：}为x86个人计算机设计类Unix系统
+                    \item \textbf{模式：}全球开源社区协作开发
+                    \item \textbf{现状：}从PC到服务器、超级计算机、嵌入式设备、移动设备
+                \end{itemize}
+            \end{block}
+        \end{column}
+        
+        \begin{column}{0.5\textwidth}
+            \begin{figure}
+                \includegraphics[width=0.8\textwidth]{linus-torvalds.png}
+                \caption{林纳斯·托瓦兹}
+            \end{figure}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Linux的核心特性与优势}
+    \scriptsize
+    \begin{table}
+        \begin{tabular}{>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.7\textwidth}}
+            \toprule
+            \textbf{特性} & \textbf{说明与价值} \\
+            \midrule
+            \textbf{开源自由} & 遵循GPL许可证，用户可以\textbf{自由使用、修改和分发源代码}。降低使用成本，鼓励代码审查和创新。 \\
+            \textbf{多用户多任务} & 支持\textbf{多个用户同时登录}，并且可以\textbf{同时执行多项任务}。系统资源高效共享利用。 \\
+            \textbf{稳定性与可靠性} & 设计用于保持长期运行，\textbf{连续运行数年无需重启}，适合关键业务应用。 \\
+            \textbf{安全性} & 注重权限控制和用户隔离。开源特性使安全漏洞能够被社区迅速发现和修复。 \\
+            \textbf{性能高效} & 支持多种硬件平台，针对不同应用场景优化，能够高效利用系统资源。 \\
+            \textbf{强大的网络功能} & 内置丰富网络协议支持，网络性能卓越，是互联网服务的理想选择。 \\
+            \textbf{良好的可移植性} & 可运行在从嵌入式设备到超级计算机等多种硬件平台。 \\
+            \textbf{模块化与灵活性} & 高度模块化，允许用户根据特定需求定制操作系统。 \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+\end{frame}
+
+\begin{frame}{Linux的系统架构}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.4\textwidth]{linux-architecture.jpeg}
+        \caption{Linux系统架构层次}
+    \end{figure}
+    
+    \begin{description}
+        \item[硬件层] CPU、内存、硬盘、显卡等硬件设备
+        \item[Linux内核] 操作系统\textbf{核心}，管理硬件资源、进程调度、文件系统等
+        \item[Shell] 用户与内核的\textbf{交互接口}，解释并执行用户命令
+        \item[应用程序] 系统工具和用户应用程序
+    \end{description}
+\end{frame}
+
+\begin{frame}{Linux的应用领域}
+            \begin{block}{主要应用领域}
+                \begin{itemize}
+                    \item \textbf{服务器领域：}互联网基石（Web服务器、云计算平台）
+                    \item \textbf{嵌入式系统：}智能手机、路由器、物联网设备
+                    \item \textbf{超级计算机：}全球绝大多数超级计算机
+                    \item \textbf{科研计算：}科学研究、人工智能、数据分析
+                    \item \textbf{桌面应用：}开发者、科研人员工作环境
+                \end{itemize}
+            \end{block}
+
+            \begin{figure}
+                \includegraphics[width=1\textwidth]{linux-usage.png}
+                \caption{Linux在各领域的应用}
+            \end{figure}
+\end{frame}
+
+\begin{frame}{常见的Linux发行版}
+    \begin{block}{主要发行版家族}
+        \begin{itemize}
+            \item \textbf{Ubuntu：}基于Debian，界面友好，适合桌面用户和初学者
+            \item \textbf{CentOS/RHEL：}企业级稳定性，广泛应用于服务器领域
+            \item \textbf{Debian：}卓越的稳定性，庞大的软件包仓库
+            \item \textbf{Fedora：}注重新技术和新特性集成，是前沿技术试验场
+            \item \textbf{Arch Linux：}遵循KISS原则的滚动发行版，高度可定制，软件包更新迅速，适合希望深度掌控系统的技术爱好者
+        \end{itemize}
+    \end{block}
+
+    \begin{alertblock}{注意}
+        Linux发行版 = Linux内核 + GNU工具 + 软件包管理系统 + 应用程序
+        不同发行版在软件包管理、系统配置等方面存在差异
+    \end{alertblock}
+\end{frame}
+\begin{frame}{Linux发行版当前流行度排行（DistroWatch）}
+    \begin{block}{2024年热门发行版排行（基于页面关注度）}
+        \begin{table}
+            \scriptsize
+            \begin{tabular}{p{0.15\textwidth}p{0.3\textwidth}p{0.4\textwidth}}
+                \toprule
+                \textbf{排名} & \textbf{发行版} & \textbf{主要特点与定位} \\
+                \midrule
+                1 & CachyOS & 基于Arch Linux，针对现代硬件性能优化，游戏玩家青睐 \\
+                2 & EndeavourOS & 基于Arch，提供友好的命令行安装体验 \\
+                3 & Linux Mint & 基于Ubuntu，以易用性和稳定性著称，适合Windows转场用户 \\
+                4 & Ubuntu & 最知名的桌面发行版，服务器和云平台广泛应用 \\
+                5 & Manjaro & 基于Arch，用户友好的滚动发布版本 \\
+                6 & Debian & 稳定性的基石，Ubuntu等发行版的基础 \\
+                7 & elementary OS & 美观的桌面环境，注重用户体验设计 \\
+                8 & Fedora & Red Hat赞助，集成最新技术，开发者首选 \\
+                9 & Zorin OS & 专为Windows用户转换设计 \\
+                10 & Pop!\_OS & System76开发，针对开发者和创作者优化 \\
+                \bottomrule
+            \end{tabular}
+        \end{table}
+    \end{block}
+\end{frame}
+\begin{frame}{Linux发行版当前流行度排行（DistroWatch）}
+  \begin{alertblock}{排行说明}
+    \begin{itemize}
+    \item \textbf{数据来源：} \href{https://distrowatch.com}{DistroWatch.com}
+    \item \textbf{统计方式：} 基于页面点击量（关注度排行）
+    \item \textbf{更新时间：} 2025年最新数据
+    \item \textbf{注意：} 反映的是\textbf{用户兴趣}而非实际市场份额
+    \end{itemize}
+  \end{alertblock}
+
+  \begin{exampleblock}{趋势观察}
+    \begin{itemize}
+    \item Arch系发行版关注度上升
+    \item 易用性仍是桌面用户首要考量
+    \item 性能优化发行版受游戏玩家青睐
+    \end{itemize}
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{各领域主流Linux发行版市场份额}
+  \begin{block}{服务器领域（实际部署）}
+    \begin{enumerate}
+    \item \textbf{Ubuntu Server} (约40\%)
+    \item \textbf{RHEL/CentOS/Rocky} (约35\%) 
+    \item \textbf{Debian} (约15\%)
+    \item \textbf{SUSE Linux Enterprise} (约5\%)
+    \item \textbf{其他发行版} (约5\%)
+    \end{enumerate}
+  \end{block}
+  
+  \begin{block}{云计算/容器环境}
+    \begin{itemize}
+    \item \textbf{Ubuntu} - 主流云平台默认选择
+    \item \textbf{Alpine Linux} - 容器镜像轻量级首选
+    \item \textbf{Amazon Linux} - AWS云服务优化
+    \item \textbf{Fedora CoreOS} - 自动更新容器平台
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\begin{frame}{各领域主流Linux发行版市场份额}
+  \begin{block}{嵌入式/物联网}
+    \begin{itemize}
+    \item \textbf{Yocto Project} - 工业级定制方案
+    \item \textbf{OpenWrt} - 路由器设备主流
+    \item \textbf{Raspberry Pi OS} - 教育领域普及
+    \item \textbf{Android} - 移动设备主导系统
+    \end{itemize}
+  \end{block}
+  
+  \begin{block}{超级计算机}
+    \begin{itemize}
+    \item \textbf{前500强超级计算机}：99\%以上运行Linux
+    \item \textbf{主要变种}：RHEL、SUSE、定制化科学计算版本
+    \end{itemize}
+  \end{block}
+  
+  \begin{alertblock}{市场份额统计说明}
+    \begin{itemize}
+    \item 服务器市场：Linux占比约\textbf{80-85\%}
+    \item 移动设备：Android基于Linux内核，市场份额超70\%
+    \item 嵌入式系统：Linux占据主导地位
+    \end{itemize}
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{各发行版对比与选择建议}
+    \begin{table}
+        \scriptsize
+        \begin{tabular}{p{0.2\textwidth}p{0.25\textwidth}p{0.2\textwidth}p{0.25\textwidth}}
+            \toprule
+            \textbf{发行版} & \textbf{主要特点} & \textbf{适用场景} & \textbf{用户群体} \\
+            \midrule
+            Ubuntu & 易用性强，社区活跃，更新稳定 & 桌面应用，服务器，初学者 & 新手用户，企业用户 \\
+            CentOS/RHEL & 极端稳定，长期支持，企业级 & 服务器，企业环境，生产系统 & 系统管理员，企业用户 \\
+            Debian & 稳定性极高，软件包丰富 & 服务器，嵌入式系统 & 追求稳定的高级用户 \\
+            Fedora & 技术前沿，新特性试验场 & 开发环境，新技术体验 & 开发者，技术爱好者 \\
+            Arch Linux & 极简，滚动更新，高度可定制 & 桌面定制，开发环境，学习 & 高级用户，开发者，爱好者 \\
+            \bottomrule % 确保这是表格内的最后一行
+        \end{tabular}
+        \caption{主流Linux发行版对比}
+    \end{table}
+    
+    \begin{block}{选择建议}
+        \begin{itemize}
+            \item \textbf{初学者：}推荐Ubuntu或Linux Mint
+            \item \textbf{企业服务器：}CentOS/RHEL或Ubuntu Server
+            \item \textbf{开发学习：}根据需求选择Fedora（前沿）或Arch Linux（深度）
+            \item \textbf{嵌入式设备：}根据资源限制选择轻量级发行版
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+\begin{frame}{Arch Linux：深入理解}
+  \begin{block}{核心特性}
+    \begin{itemize}
+    \item \textbf{极简设计：}默认安装仅为基本系统，用户按需构建
+    \item \textbf{滚动更新：}一次安装，持续更新，无需大版本升级
+    \item \textbf{用户中心：}鼓励用户理解并亲手配置系统
+    \item \textbf{文档丰富：}Arch Wiki是极佳的学习资源
+    \end{itemize}
+  \end{block}
+
+  \begin{block}{生态系统}
+    \begin{itemize}
+    \item \textbf{Pacman：}强大的包管理器，自动处理依赖
+    \item \textbf{AUR：}社区驱动的软件宝库，海量软件可用
+    \item \textbf{安装方式：}支持传统安装、Archinstall脚本等多种方式
+    \item \textbf{衍生版本：}Manjaro、EndeavourOS等更易用的衍生版
+    \end{itemize}
+  \end{block}
+
+  \vspace{0.3cm}
+  \begin{alertblock}{学习价值}
+    安装和配置Arch Linux的过程是深入学习Linux运作机制的绝佳途径，
+    非常适合计算机专业学生和技术爱好者
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{课堂互动/思考题}
+    \begin{block}{讨论题1：开源模式的价值}
+        结合开源特性，讨论Linux的成功与开源社区的支持有何关系？这种模式对技术创新和创业有何启发？
+    \end{block}
+    
+    \begin{block}{讨论题2：实际应用场景}
+        除了课件中提到的，你还在哪些场景或产品中接触或听说过Linux的应用？
+    \end{block}
+    
+    \begin{block}{讨论题3：技术选型思考}
+        假设你要为一款智能家居设备的后台服务器选择操作系统，你会考虑哪些因素？Linux的哪些特性可能符合你的需求？
+    \end{block}
+\end{frame}
+
+\begin{frame}{本课总结}
+    \begin{itemize}
+        \item Linux是一个\textbf{功能强大、开源免费}的操作系统，具有稳定、安全、高效等优点
+        \item 理解Linux的起源、核心特性和广泛应用，是深入学习其技术细节和发掘其商业价值的第一步
+        \item 在创新创业中，Linux及其代表的开源模式，能够\textbf{显著降低技术门槛和成本}，加速产品原型验证和迭代
+    \end{itemize}
+    
+    \vspace{0.5cm}
+    \begin{center}
+        \textbf{\textcolor{blue}{Linux是创业者强大的技术基石}}
+    \end{center}
+\end{frame}
+
+\begin{frame}{课后拓展}
+    \begin{block}{实践任务}
+        \begin{itemize}
+            \item 访问Arch Linux或EndeavourOS官方网站，了解最新版本信息
+            \item 尝试在虚拟机中安装Linux系统
+        \end{itemize}
+    \end{block}
+    
+    \begin{block}{阅读建议}
+        \begin{itemize}
+            \item 搜索文章"为什么Linux是服务器领域的主流选择？"
+            \item 了解Linus Torvalds开发Linux的更多趣事
+            \item 阅读开源协议GPL的基本条款
+        \end{itemize}
+    \end{block}
+    
+    \begin{alertblock}{下节课预告}
+        下一讲：Linux系统安装与基本命令操作
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{}
+    \begin{center}
+        \Huge \textbf{谢谢！}
+        
+        \vspace{1cm}
+        \large 问题与讨论
+    \end{center}
+\end{frame}
+
+\end{document}

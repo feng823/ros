@@ -1,0 +1,330 @@
+\documentclass[10pt, aspectratio=169]{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows, positioning}
+\usepackage{listings}
+\usepackage{xcolor}
+
+% 定义Beamer主题
+\usetheme{Madrid}
+\usecolortheme{seahorse}
+
+% 配置节标题页显示目录
+\AtBeginSection[]
+{
+  \begin{frame}{目录}
+    \tableofcontents[currentsection]
+  \end{frame}
+}
+
+% 定义颜色和代码样式（保持不变）
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2
+}
+\lstset{style=mystyle}
+
+% 标题页信息
+\title{Linux 应用程序安装形式详解}
+\subtitle{包管理器与手动安装}
+\author{邵 峰}
+\institute{shaosf@lnnu.edu.cn}
+\date{\today}
+
+\begin{document}
+% 标题页
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% 目录页
+\begin{frame}{目录}
+    \tableofcontents
+\end{frame}
+
+% 正文开始
+\section{引言：为什么需要了解安装形式？}
+% 在引言部分替换原来的图片引用
+\begin{frame}{引言：为什么需要了解安装形式？}
+  \begin{columns}
+     \begin{column}{0.48\textwidth}
+    \begin{itemize}
+        \item Linux 的软件安装方式比 Windows/macOS 更加多样化。
+        \item 初学者常常感到困惑，甚至因安装不当导致系统问题。
+        \item 选择合适的安装方式，可以：
+        \begin{itemize}
+            \item 提高效率和管理能力
+            \item 保证系统的稳定性和安全性
+            \item 轻松解决依赖关系问题
+        \end{itemize}
+        \item 今天，我们将系统梳理 Linux 下的各种应用程序安装形式。
+    \end{itemize}
+    \end{column}
+     \begin{column}{0.48\textwidth}
+    \begin{center}
+        % 使用以下TikZ代码替换原来的图片引用
+        \begin{tikzpicture}[
+            scale=0.7,
+            every node/.style={transform shape},
+            centerNode/.style={circle, draw=blue!50, fill=blue!20, thick, minimum size=1.5cm, align=center},
+            packageNode/.style={rectangle, rounded corners, draw=green!50, fill=green!10, thick, minimum width=2.5cm, minimum height=1cm, align=center},
+            manualNode/.style={rectangle, rounded corners, draw=orange!50, fill=orange!10, thick, minimum width=2.5cm, minimum height=1cm, align=center},
+            arrow/.style={->, >=stealth, thick}
+        ]
+
+        % 先绘制区域背景色块
+        \draw[blue!10, fill=blue!10] (-5.5, -2.0) rectangle (-2.5, 3.5); % 系统包管理器区域
+        \draw[green!10, fill=green!10] (2.5, -1.5) rectangle (5.5, 3.0); % 通用包格式区域
+        \draw[orange!10, fill=orange!10] (-4.5, -4.5) rectangle (4.5, -2.5); % 手动安装区域（调整位置和大小）
+
+        % 中心节点 - Linux系统
+        \node[centerNode] (linux) at (0,0) {\textbf{Linux}\\系统};
+
+        % 包管理器区域（左侧）- 保持当前位置
+        \node[packageNode] (apt) at (-4, 2.0) {APT\\Debian/Ubuntu};
+        \node[packageNode] (dnf) at (-4, 0.5) {DNF/YUM\\Fedora/RHEL};
+        \node[packageNode] (pacman) at (-4, -1.0) {Pacman\\Arch Linux};
+
+        % 通用包格式区域（右侧）- 保持当前位置
+        \node[packageNode] (snap) at (4, 1.5) {Snap\\通用格式};
+        \node[packageNode] (flatpak) at (4, -0.5) {Flatpak\\通用格式};
+
+        % 手动安装区域 - 水平布局
+        \node[manualNode] (appimage) at (0, -3.4) {AppImage\\便携式};
+        \node[manualNode] (source) at (-2.6, -3.4) {源码编译\\高度定制};
+        \node[manualNode] (binary) at (2.6, -3.4) {二进制包\\预编译};
+
+        % 连接线
+        \draw[arrow] (apt) -- (linux);
+        \draw[arrow] (dnf) -- (linux);
+        \draw[arrow] (pacman) -- (linux);
+        \draw[arrow] (snap) -- (linux);
+        \draw[arrow] (flatpak) -- (linux);
+        \draw[arrow] (appimage) -- (linux);
+        \draw[arrow] (source) -- (linux);
+        \draw[arrow] (binary) -- (linux);
+
+        % 区域标签（放在背景色块内部）
+        \node[text width=3cm, align=center, font=\small\bfseries] at (-4, 3.2) {系统包管理器};
+        \node[text width=3cm, align=center, font=\small\bfseries] at (4, 2.7) {通用包格式};
+        \node[text width=3cm, align=center, font=\small\bfseries] at (0, -4.2) {手动安装方式}; % 调整到背景色块内部
+
+        \end{tikzpicture}
+    \end{center}
+     \end{column}
+     \end{columns}
+\end{frame}
+
+
+\section{第一大类：使用包管理器安装（推荐）}
+
+\subsection{核心概念}
+\begin{frame}{包管理器：Linux 的“应用商店”}
+    \begin{block}{什么是包管理器？}
+        一个自动处理软件的\textbf{下载、安装、升级、配置、卸载}以及\textbf{依赖关系解决}的系统工具。
+    \end{block}
+    \begin{exampleblock}{核心优势}
+        \begin{itemize}
+            \item \textbf{自动化}: 一键解决复杂的依赖关系。
+            \item \textbf{安全}: 软件来自官方仓库，经过测试和签名。
+            \item \textbf{便捷}: 简单的命令即可完成更新和卸载。
+            \item \textbf{整洁}: 文件被放置在标准系统目录中。
+        \end{itemize}
+    \end{exampleblock}
+\end{frame}
+
+\subsection{系统自带包管理器}
+\begin{frame}[fragile]{系统自带包管理器（按发行版）}
+    \scriptsize
+    \begin{table}
+        \begin{tabular}{l|l|l|p{6cm}}
+        \hline
+        \textbf{包管理器} & \textbf{发行版} & \textbf{安装命令示例} & \textbf{特点} \\ \hline
+        APT & Debian, Ubuntu, Mint & \texttt{sudo apt install firefox} & 用户群体最大，资源最丰富。 \\ \hline
+        DNF / YUM & Fedora, RHEL, CentOS & \texttt{sudo dnf install firefox} & DNF 是 YUM 的下一代，速度更快。 \\ \hline
+        Pacman & Arch, Manjaro & \texttt{sudo pacman -S firefox} & 以简洁和速度快著称，滚动更新。 \\ \hline
+        Zypper & openSUSE & \texttt{sudo zypper install firefox} & 功能强大，与系统深度集成。 \\ \hline
+        \end{tabular}
+    \end{table}
+    \normalsize
+    \vspace{0.5cm}
+    \textbf{底层工具}: dpkg (用于 .deb) 和 rpm (用于 .rpm)，通常不直接使用，因为它们不自动解决依赖。
+    \begin{lstlisting}[language=bash, basicstyle=\ttfamily\small]
+# 直接安装 .deb 文件（不推荐，可能出错）
+sudo dpkg -i package.deb
+# 如果依赖出错，运行以下命令修复
+sudo apt install -f
+    \end{lstlisting}
+\end{frame}
+
+\subsection{通用包管理器：Snap 与 Flatpak}
+\begin{frame}{通用包管理器：Snap 与 Flatpak}
+    \begin{columns}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Snap}
+                \begin{itemize}
+                    \item \textbf{推动者}: Canonical (Ubuntu)
+                    \item \textbf{特点}: 包含所有依赖的沙盒镜像。
+                    \item \textbf{命令}:
+                    \lstinline[language=bash]|sudo snap install code --classic|
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Flatpak}
+                \begin{itemize}
+                    \item \textbf{推动者}: Red Hat 等
+                    \item \textbf{特点}: 更注重桌面应用，沙盒化。
+                    \item \textbf{命令}:
+                    \lstinline[language=bash]|flatpak install flathub org.vim.Vim|
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.8cm}
+    \begin{alertblock}{Snap/Flatpak 的优缺点}
+        \textbf{优点}: 跨发行版、版本新、隔离性好（安全）。\\
+        \textbf{缺点}: 占用磁盘空间大、启动稍慢、与系统主题融合可能不佳。
+    \end{alertblock}
+\end{frame}
+
+\section{第二大类：手动安装}
+\subsection{AppImage}
+\begin{frame}[fragile]{手动安装形式：AppImage（便携式）}
+    \begin{itemize}
+        \item \textbf{理念}: 一个应用，一个文件。下载即用，无需安装。
+        \item \textbf{工作方式}: 单个可执行文件，包含了应用和所有依赖。
+        \item \textbf{使用步骤}:
+        \begin{enumerate}
+            \item 下载文件（如 \texttt{AppName.AppImage}）
+            \item 赋予执行权限
+            \item 直接运行
+        \end{enumerate}
+    \end{itemize}
+    \begin{exampleblock}{命令行示例}
+        \begin{lstlisting}[language=bash]
+# 1. 赋予执行权限
+chmod a+x MyApp.AppImage
+# 2. 运行它
+./MyApp.AppImage
+        \end{lstlisting}
+    \end{exampleblock}
+    \textbf{优点}: 极致便携，不污染系统。\\
+    \textbf{缺点}: 更新需手动，系统集成度低（需手动创建快捷方式）。
+\end{frame}
+
+\subsection{源码编译与二进制包}
+\begin{frame}[fragile]{手动安装形式：源码编译与二进制包}
+    \begin{columns}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{从源码编译安装}
+                \textbf{经典三步曲}:
+                \begin{lstlisting}[language=bash, basicstyle=\ttfamily\tiny]
+./configure
+make
+sudo make install
+                \end{lstlisting}
+                \textbf{优点}:
+                \begin{itemize}
+                    \item 版本最新
+                    \item 可自定义功能
+                \end{itemize}
+                \textbf{缺点}:
+                \begin{itemize}
+                    \item 极其耗时
+                    \item 易出错，依赖难搞
+                    \item 卸载困难
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{预编译二进制包}
+                \textbf{形式}: 压缩包（如 \texttt{.tar.gz}）内含可直接运行的二进制文件。\\
+                \textbf{步骤}:
+                \begin{lstlisting}[language=bash, basicstyle=\ttfamily\tiny]
+# 解压
+tar -xzf package.tar.gz
+# 复制到系统路径
+sudo cp binary /usr/local/bin/
+                \end{lstlisting}
+                \textbf{优点}: 简单快速，无需编译。\\
+                \textbf{缺点}: 需手动更新，可能仍有依赖问题。
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\section{总结与最佳实践}
+\begin{frame}{选择指南：决策流程图}
+    \centering
+    \begin{tikzpicture}[
+        node distance=0.8cm and 0.6cm,
+        box/.style={rectangle, rounded corners, minimum width=2.5cm, minimum height=0.7cm, text centered, draw=black, thick, font=\tiny, inner sep=1pt, align=center},
+        decision/.style={diamond, minimum width=2.5cm, minimum height=0.7cm, text centered, draw=black, thick, aspect=2, font=\tiny, inner sep=1pt, align=center},
+        arrow/.style={->, >=stealth, thick, line width=0.4pt}
+    ]
+    % Nodes
+    \node (start) [box] {需要安装新应用};
+    \node (dec1) [decision, below=of start] {官方仓库有吗？};
+    \node (pkg) [box, below left=of dec1] {使用系统包管理器\\(最推荐)};
+    \node (dec2) [decision, below right=of dec1] {需要最新版本\\或特定版本？};
+    \node (universal) [box, below left=of dec2] {使用 Snap/Flatpak};
+    \node (dec3) [decision, below right=of dec2] {是便携式\\工具吗？};
+    \node (appimage) [box, below left=of dec3] {使用 AppImage};
+    \node (manual) [box, below right=of dec3] {从源码编译或\\使用预编译二进制};
+
+    % Arrows
+    \draw [arrow] (start) -- (dec1);
+    \draw [arrow] (dec1) -- node[above left, font=\tiny] {有} (pkg);
+    \draw [arrow] (dec1) -- node[above right, font=\tiny] {没有} (dec2);
+    \draw [arrow] (dec2) -- node[above left, font=\tiny] {是} (universal);
+    \draw [arrow] (dec2) -- node[above right, font=\tiny] {否} (dec3);
+    \draw [arrow] (dec3) -- node[above left, font=\tiny] {是} (appimage);
+    \draw [arrow] (dec3) -- node[above right, font=\tiny] {否} (manual);
+    \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{黄金法则总结}
+    \begin{block}{安装选择优先级（由高到低）}
+        \begin{enumerate}
+            \item \textbf{首选系统包管理器} (\texttt{apt, dnf, pacman})：最安全、最省心。
+            \item \textbf{次选通用包管理器} (\texttt{Snap, Flatpak})：当需要新版或仓库没有时。
+            \item \textbf{考虑便携式应用} (\texttt{AppImage})：适合小工具或不想安装的软件。
+            \item \textbf{最后手段} (\texttt{源码编译/二进制包})：仅在别无选择时使用，并注意管理。
+        \end{enumerate}
+    \end{block}
+    \vspace{1cm}
+    \begin{alertblock}{核心建议}
+        始终优先从你的Linux发行版的\textbf{官方软件仓库}安装软件。这是保持系统稳定和安全的基石。
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}
+    \begin{center}
+        \Huge 谢谢！\\
+        \vspace{1cm}
+        \large 问题与讨论
+    \end{center}
+\end{frame}
+
+\end{document}

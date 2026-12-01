@@ -1,0 +1,452 @@
+%\documentclass[UTF8,aspectratio=169]{beamer}
+\documentclass[presentation, bigger]{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multicol}
+\usepackage{hyperref}
+
+% Beamer主题设置
+%\usetheme{Berlin}
+%\usetheme{default}
+\usetheme{Madrid}
+\usecolortheme{dolphin}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{caption}[numbered]
+
+% 代码列表样式
+\lstset{
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!50!black},
+    stringstyle=\color{red},
+    frame=single,
+    breaklines=true,
+    postbreak=\raisebox{0ex}[0ex][0ex]{\ensuremath{\hookrightarrow}},
+    tabsize=4
+}
+
+% 标题页信息
+\title{EndeavourOS安装指南}
+\subtitle{虚拟机与双系统部署}
+\author{邵   峰}
+\institute{计算机与人工智能学院}
+\date{\today}
+
+\begin{document}
+
+% 标题页
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% 目录页
+\begin{frame}{课程目录}
+    \tableofcontents
+\end{frame}
+
+% 第一节：概述
+\section{EndeavourOS概述}
+\begin{frame}{EndeavourOS简介}
+    \begin{block}{什么是EndeavourOS？}
+        EndeavourOS是一个基于Arch Linux的轻量级Linux发行版，继承了Arch Linux的简洁性、滚动更新和AUR支持，同时提供了友好的图形化安装程序。
+    \end{block}
+
+    \begin{exampleblock}{主要特点}
+        \begin{itemize}
+            \item \textbf{滚动更新}: 持续获取最新软件包，无需大版本升级
+            \item \textbf{Arch兼容}: 完全兼容Arch Linux的软件仓库和AUR
+            \item \textbf{多种桌面环境}: 提供丰富的桌面环境选择
+            \item \textbf{友好安装}: 相比纯Arch Linux，提供图形化安装界面
+        \end{itemize}
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}{EndeavourOS与传统发行版对比}
+    \begin{table}[h]
+        \centering
+        \begin{tabular}{p{0.25\linewidth}p{0.3\linewidth}p{0.35\linewidth}}
+            \toprule
+            \textbf{特性} & \textbf{EndeavourOS} & \textbf{Ubuntu/CentOS} \\
+            \midrule
+            发布模式 & 滚动更新 & 定点发布 \\
+            软件新鲜度 & 最新版本 & 相对稳定版本 \\
+            安装难度 & 中等（有图形安装器） & 简单（图形化安装） \\
+            包管理 & pacman/yay & apt/yum \\
+            目标用户 & 中级到高级用户 & 初学者到企业用户 \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+\end{frame}
+
+% 第二节：安装准备
+\section{安装前准备工作}
+\begin{frame}{系统要求与下载}
+    \textbf{硬件要求：}
+    \begin{itemize}
+        \item 处理器：64位双核或更高
+        \item 内存：至少4GB（推荐8GB）
+        \item 硬盘空间：最少20GB可用空间
+        \item 显卡：支持1024×768分辨率
+    \end{itemize}
+
+    \textbf{下载EndeavourOS镜像：}
+    \begin{itemize}
+        \item 官方网站：\href{https://endeavouros.com/}{https://endeavouros.com/}
+        \item 国内镜像站：\href{https://mirrors.tuna.tsinghua.edu.cn/endeavouros/iso/}{清华TUNA镜像}
+        \item 建议选择LTS版本以获得长期支持
+        \item 验证ISO文件完整性（SHA256校验）
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{制作安装介质}
+    \textbf{启动盘制作工具：}
+    \begin{itemize}
+        \item \textbf{Rufus}（Windows平台）：\href{https://rufus.ie/}{https://rufus.ie/}
+        \item \textbf{Etcher}（跨平台）：\href{https://www.balena.io/etcher/}{https://www.balena.io/etcher/}
+        \item \textbf{Ventoy}（多系统启动）：\href{https://www.ventoy.net/}{https://www.ventoy.net/}
+        \item dd命令（Linux/Mac）
+    \end{itemize}
+
+    \textbf{制作注意事项：}
+    \begin{itemize}
+        \item 确保U盘容量不小于4GB
+        \item 制作过程会格式化U盘，请提前备份数据
+        \item 建议使用USB 3.0及以上接口的U盘
+    \end{itemize}
+\end{frame}
+
+% 第三节：虚拟机安装
+\section{虚拟机安装方式}
+\begin{frame}{虚拟机环境配置}
+    \textbf{虚拟机软件选择：}
+    \begin{itemize}
+        \item \textbf{VirtualBox}：免费开源，\href{https://www.virtualbox.org/}{官网下载}
+        \item \textbf{VMware Workstation}：功能强大，\href{https://www.vmware.com/}{官网下载}
+        \item \textbf{Parallels Desktop}（Mac平台）
+    \end{itemize}
+
+    \textbf{虚拟机创建参数：}
+    \begin{itemize}
+        \item 操作系统类型：Linux
+        \item 版本：其他Linux 5.x内核64位
+        \item 内存：至少2GB（推荐4GB）
+        \item 硬盘：至少20GB，动态分配
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{虚拟机安装步骤}
+    \textbf{关键安装步骤：}
+    \begin{enumerate}
+        \item 创建新虚拟机，加载EndeavourOS ISO镜像
+        \item 启动虚拟机，选择启动选项（默认或NVIDIA）
+        \item 进入Live系统后，点击"Start the Installer"
+        \item 选择安装模式：在线或离线安装
+    \end{enumerate}
+
+    \begin{alertblock}{安装模式选择}
+        \begin{itemize}
+            \item \textbf{离线安装}：仅安装XFCE桌面，无需网络，适合网络不稳定环境
+            \item \textbf{在线安装}：可选择多种桌面环境，但需下载资源
+        \end{itemize}
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{虚拟机安装配置}
+    \textbf{分区方案（虚拟机推荐）：}
+    \begin{itemize}
+        \item 使用自动分区（抹除磁盘）
+        \item 或手动分区：/boot/efi（512MB），swap（2GB），/（剩余空间）
+    \end{itemize}
+
+    \textbf{地区与语言设置：}
+    \begin{itemize}
+        \item 时区选择：Asia/Shanghai
+        \item 系统语言：简体中文
+        \item 键盘布局：根据实际选择
+    \end{itemize}
+
+    \textbf{用户账户设置：}
+    \begin{itemize}
+        \item 创建普通用户并设置密码
+        \item 建议启用sudo权限
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile, shrink=10]{虚拟机安装后配置}
+    \textbf{使用reflector优化镜像源：}
+%    \vspace{-0.2cm}
+    \begin{lstlisting}[language=bash, basicstyle=\ttfamily\scriptsize]
+# 安装reflector工具
+sudo pacman -S reflector
+
+# 生成中国地区最快的镜像列表（推荐）
+sudo reflector --country China --sort rate --save /etc/pacman.d/mirrorlist
+
+# 更详细的配置，包含最新镜像和速度排序
+sudo reflector --verbose --country China --protocol https --sort rate --latest 10 --save /etc/pacman.d/mirrorlist
+
+# 更新软件包数据库
+sudo pacman -Syy
+    \end{lstlisting}
+%    \vspace{-0.2cm}
+    \textbf{安装增强功能：}
+    \begin{itemize}
+        \item VirtualBox：安装增强功能包
+        \item VMware：安装VMware Tools
+        \item 改善显示效果和鼠标集成
+    \end{itemize}
+\end{frame}
+
+
+% 第四节：双系统安装
+\section{双系统安装方式}
+\begin{frame}{双系统安装准备}
+    \textbf{前期准备工作：}
+    \begin{enumerate}
+        \item \textbf{数据备份}：重要数据完整备份
+        \item \textbf{磁盘分区}：在Windows中压缩出空闲空间（建议至少50GB）
+        \item \textbf{启动盘制作}：使用Rufus等工具制作EndeavourOS启动盘
+        \item \textbf{BIOS设置}：禁用Secure Boot，调整启动顺序
+    \end{enumerate}
+
+    \begin{alertblock}{重要提醒}
+        双系统安装涉及磁盘分区操作，存在数据丢失风险。务必提前备份重要数据，并确保电源稳定。
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{双系统安装步骤}
+    \textbf{安装流程：}
+    \begin{enumerate}
+        \item 从U盘启动，进入EndeavourOS安装环境
+        \item 选择"Start the Installer"启动安装程序
+        \item 选择在线安装（可获得更多桌面环境选择）
+        \item 手动分区：选择提前准备好的空闲空间
+    \end{enumerate}
+
+    \textbf{分区方案（双系统）：}
+    \begin{itemize}
+        \item 引导分区：/boot/efi（512MB，使用现有EFI分区）
+        \item 交换分区：swap（内存大小的1-2倍）
+        \item 根分区：/（20-30GB，ext4格式）
+        \item 家目录：/home（剩余所有空间，存放用户数据）
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{双系统引导配置}
+    \textbf{引导程序选择：}
+    \begin{itemize}
+        \item \textbf{GRUB}：功能强大，支持多系统引导
+        \item \textbf{systemd-boot}：轻量简单，适合UEFI系统
+    \end{itemize}
+
+    \textbf{Windows+EndeavourOS双系统引导：}
+    \begin{enumerate}
+        \item 安装GRUB引导程序到硬盘MBR或EFI分区
+        \item 配置GRUB自动探测Windows系统
+        \item 安装完成后重启，在引导菜单中选择系统
+    \end{enumerate}
+
+    \begin{exampleblock}{GRUB配置命令}
+        \begin{lstlisting}[language=bash]
+sudo pacman -S os-prober
+sudo grub-mkconfig -o /boot/grub/grub.cfg
+        \end{lstlisting}
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}{双系统安装注意事项}
+    \textbf{常见问题与解决：}
+    \begin{itemize}
+        \item \textbf{Windows快速启动}：可能导致Linux无法正常挂载NTFS分区，需在Windows中禁用
+        \item \textbf{显卡驱动}：NVIDIA显卡可能需安装专有驱动，可选择NVIDIA选项启动
+        \item \textbf{时间同步}：Windows和Linux时间显示不一致，需统一时间标准
+    \end{itemize}
+
+    \textbf{安装后验证：}
+    \begin{itemize}
+        \item 确认双系统引导菜单正常显示
+        \item 测试各系统能否正常启动
+        \item 检查硬件驱动是否正常工作
+    \end{itemize}
+\end{frame}
+
+% 第五节：安装后配置
+\section{安装后配置与优化}
+\begin{frame}[fragile]{系统基础配置}
+  \scriptsize
+    \textbf{使用reflector优化镜像源（推荐方法）：}
+    \begin{lstlisting}[language=bash, basicstyle=\ttfamily\scriptsize]
+# 备份原有镜像列表
+sudo cp /etc/pacman.d/mirrorlist /etc/pacman.d/mirrorlist.backup
+
+# 使用reflector生成最优镜像列表
+sudo reflector --country China --sort rate --protocol https --latest 10 --save /etc/pacman.d/mirrorlist
+
+# 验证镜像列表
+cat /etc/pacman.d/mirrorlist
+
+# 全面更新系统
+sudo pacman -Syu
+    \end{lstlisting}
+
+    \textbf{桌面环境配置：}
+    \begin{itemize}
+        \item XFCE：轻量级，EndeavourOS默认桌面
+        \item KDE Plasma：功能丰富，界面美观
+        \item GNOME：现代化，用户体验统一
+        \item 其他：i3wm，XFCE等可根据需求选择
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{常用工具与优化}
+  \scriptsize
+    \textbf{常用软件包安装：}
+    \begin{lstlisting}[language=bash, basicstyle=\ttfamily\scriptsize]
+# 安装yay（AUR助手）
+sudo pacman -S --needed base-devel git
+git clone https://aur.archlinux.org/yay.git
+cd yay && makepkg -si
+
+# 网络工具
+sudo pacman -S firefox wget curl
+
+# 系统监控
+sudo pacman -S htop neofetch
+
+# 媒体播放
+sudo pacman -S vlc
+
+# 开发环境
+sudo pacman -S code python nodejs
+    \end{lstlisting}
+
+    \textbf{性能优化建议：}
+    \begin{itemize}
+        \item 定期清理软件包缓存：\texttt{sudo pacman -Scc}
+        \item 配置zram或swap以提高内存利用率
+        \item 根据硬件配置调整内核参数
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{reflector高级用法}
+  \scriptsize
+    \textbf{创建定时任务自动更新镜像：}
+    \begin{lstlisting}[language=bash, basicstyle=\ttfamily\scriptsize]
+# 创建systemd定时服务
+sudo systemctl enable reflector.timer
+sudo systemctl start reflector.timer
+
+# 手动运行reflector服务
+sudo systemctl start reflector.service
+
+# 自定义reflector配置
+sudo nano /etc/xdg/reflector/reflector.conf
+
+# 示例配置文件内容
+--country China
+--protocol https
+--sort rate
+--latest 10
+--save /etc/pacman.d/mirrorlist
+    \end{lstlisting}
+
+    \textbf{更多reflector选项：}
+    \begin{itemize}
+        \item \texttt{--score}: 按镜像评分排序
+        \item \texttt{--age}: 限制镜像的新鲜度（小时）
+        \item \texttt{--threads}: 设置测试线程数
+        \item \texttt{--verbose}: 显示详细输出
+    \end{itemize}
+\end{frame}
+
+% 第六节：常见问题与总结
+\section{常见问题与课程总结}
+\begin{frame}{常见问题解答}
+    \textbf{Q: 安装过程中长时间卡顿怎么办？}
+    \begin{itemize}
+        \item 检查网络连接，尝试切换安装模式（在线/离线）
+        \item 验证ISO文件完整性，重新制作启动盘
+        \item 尝试不同的启动选项（NVIDIA/回退模式）
+    \end{itemize}
+
+    \textbf{Q: 安装后无法连接网络？}
+    \begin{itemize}
+        \item 有线网络：检查DHCP客户端服务（dhcpcd）
+        \item 无线网络：使用nmtui或iwd工具配置
+        \item 虚拟机网络：确认网络适配器设置（NAT/桥接）
+    \end{itemize}
+
+    \textbf{Q: 双系统引导失败如何修复？}
+    \begin{itemize}
+        \item 使用Live USB启动，重新安装和配置GRUB
+        \item 使用Windows恢复环境修复启动引导
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{课程总结}
+    \begin{block}{本课程核心内容}
+        \begin{itemize}
+            \item EndeavourOS特点与Arch Linux生态系统
+            \item 虚拟机安装步骤与配置要点
+            \item 双系统安装流程与注意事项
+            \item 安装后基本配置与优化方法
+            \item reflector镜像源优化工具使用
+        \end{itemize}
+    \end{block}
+
+    \begin{exampleblock}{后续学习建议}
+        \begin{itemize}
+            \item 掌握Pacman包管理器和AUR的使用
+            \item 学习Arch Wiki查阅和解决问题
+            \item 参与EndeavourOS社区讨论与学习
+            \item 尝试不同的桌面环境和窗口管理器
+        \end{itemize}
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}{资源链接汇总}
+    \textbf{重要资源链接：}
+    \begin{itemize}
+        \item EndeavourOS官网：\href{https://endeavouros.com/}{https://endeavouros.com/}
+        \item 清华镜像站：\href{https://mirrors.tuna.tsinghua.edu.cn/endeavouros/}{EndeavourOS镜像}
+        \item Arch Linux Wiki：\href{https://wiki.archlinux.org/}{https://wiki.archlinux.org/}
+        \item EndeavourOS论坛：\href{https://forum.endeavouros.com/}{https://forum.endeavouros.com/}
+    \end{itemize}
+
+    \textbf{工具下载：}
+    \begin{itemize}
+        \item Rufus：\href{https://rufus.ie/}{https://rufus.ie/}
+        \item Etcher：\href{https://www.balena.io/etcher/}{https://www.balena.io/etcher/}
+        \item VirtualBox：\href{https://www.virtualbox.org/}{https://www.virtualbox.org/}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{实验作业要求}
+    \textbf{基础要求（所有学生完成）：}
+    \begin{enumerate}
+        \item 在VirtualBox/VMware中完成EndeavourOS离线安装
+        \item 配置国内镜像源，使用reflector优化镜像列表
+        \item 更新系统并安装开发环境
+    \end{enumerate}
+
+    \textbf{进阶任务（二选一）：}
+    \begin{enumerate}
+        \item 实现Windows+EndeavourOS双系统引导配置
+        \item 在虚拟机中尝试不同桌面环境的在线安装
+    \end{enumerate}
+\end{frame}
+
+% 结束页
+\begin{frame}
+    \centering
+    \Huge
+    感谢聆听！\\
+    \vspace{1cm}
+    \large
+    问题与讨论
+\end{frame}
+
+\end{document}

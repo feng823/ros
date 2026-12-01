@@ -1,0 +1,63 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, shadows}
+\usepackage{ctex}
+
+% 定义样式
+\tikzset{
+    startstop/.style = {
+        rectangle, rounded corners=3mm, minimum width=3cm, minimum height=1cm,
+        text centered, draw=black, fill=red!20, drop shadow
+    },
+    process/.style={
+        rectangle,
+        minimum width=3cm,
+        minimum height=1cm,
+        text centered,
+        draw=black,
+        fill=orange!20,
+        align=center        % 关键设置：允许文本居中并可换行
+%        text width=2.8cm     % 关键设置：指定文本宽度，稍小于节点最小宽度，为边距留出空间
+    },
+    decision/.style = {
+        diamond, aspect=1.8, minimum width=2.5cm, minimum height=1.2cm,
+        text centered, draw=black, fill=green!20, drop shadow, inner sep=2pt
+    },
+    arrow/.style = {thick, -Stealth}
+}
+
+\begin{document}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=1.2cm and 0.5cm, auto]
+
+% 定义节点
+\node (kernel) [startstop] {Linux 内核启动};
+\node (systemd) [process, below=of kernel] {systemd 启动系统服务};
+\node (displaymgr) [process, below=of systemd] {启动显示管理器 \\ (LightDM, GDM, SDDM)}; % 现在可以正确换行
+\node (login) [process, below=of displaymgr] {显示图形登录界面};
+\node (auth) [decision, below=of login, yshift=-0.5cm] {用户选择会话并认证};
+\node (startde) [process, below=of auth, yshift=-0.5cm] {显示管理器启动 \\ 对应的桌面环境/窗口管理器}; % 现在可以正确换行
+\node (wm) [process, below=of startde] {窗口管理器开始工作 \\ 管理应用程序窗口};
+\node (desktop) [startstop, below=of wm] {用户进入完整的桌面环境};
+
+% 连接节点
+\draw [arrow] (kernel) -- (systemd);
+\draw [arrow] (systemd) -- (displaymgr);
+\draw [arrow] (displaymgr) -- (login);
+\draw [arrow] (login) -- (auth);
+\draw [arrow] (auth) -- node [right, near start] {认证成功} (startde);
+\draw [arrow] (startde) -- (wm);
+\draw [arrow] (wm) -- (desktop);
+
+% 认证失败的回退路径
+\draw [arrow] (auth.east) -- ++(2.5,0) node [above, midway] {认证失败} |- (login.east);
+
+\end{tikzpicture}
+\caption{Linux系统启动至桌面环境的流程}
+\label{fig:linux_boot_flow}
+\end{figure}
+
+\end{document}
