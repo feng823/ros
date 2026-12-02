@@ -1,0 +1,298 @@
+#+TITLE: Linux 文件系统
+#+AUTHOR: 邵峰
+#+DATE: \today
+#+EMAIL: shaosf@lnnu.edu.cn
+#+SUBTITLE: 结构、特性与核心概念
+#+INSTITUTE: 计算机与人工智能学院
+#+LANGUAGE: zh-CN
+#+OPTIONS: H:3 num:t toc:nil \n:nil ^:{}
+#+OPTIONS: author:t date:t timestamp:t email:nil tex:t
+#+OPTIONS: TeX:t LaTeX:t skip:t d:t todo:t pri:nil tags:not-in-toc
+#+LaTeX_CLASS: beamer
+#+LaTeX_CLASS_OPTIONS: [presentation, bigger]
+# LaTeX_CLASS_OPTIONS: [10pt, xcolor=dvipsnames]
+#+BEAMER_THEME: Madrid
+#+BEAMER_COLOR_THEME: dolphin
+#+LaTeX_HEADER: \usepackage{fontspec}
+#+LaTeX_HEADER: \usepackage{xeCJK}
+#+LaTeX_HEADER: \setCJKmainfont{Noto Serif CJK SC}
+#+LaTeX_HEADER: \setmainfont{DejaVu Sans}
+#+LaTeX_HEADER: \usepackage{hyperref}
+#+LaTeX_HEADER: \hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue}
+#+LaTeX_HEADER: \usepackage{graphicx}
+#+LaTeX_HEADER: \usepackage{color}
+#+LaTeX_HEADER: \usepackage{listings}
+#+LaTeX_HEADER: \usepackage{booktabs}
+#+LaTeX_HEADER: \usepackage{colortbl}
+#+LaTeX_HEADER: \usepackage{tikz}
+#+LaTeX_HEADER: \usetikzlibrary{positioning, shapes.geometric}
+#+BEAMER_THEME: Madrid
+#+BEAMER_COLOR_THEME: dolphin
+#+LaTeX_COMPILER: xelatex
+
+* Linux 文件系统概述
+:PROPERTIES:
+:BEAMER_ENV: frame
+:END:
+
+** 什么是文件系统？
+:PROPERTIES:
+:BEAMER_ENV: block
+:END:
+
+文件系统是操作系统用于明确存储设备上文件的组织方法和数据结构，负责文件的存储、检索、更新和保护。
+
+** Linux 文件系统的特点
+- 一切皆文件：硬件设备、进程信息等都表现为文件
+- 树状结构：单一的目录结构，从根目录（/）开始
+- 支持多种文件系统类型：Ext4, XFS, Btrfs, ZFS等
+- 虚拟文件系统（VFS）：提供统一访问接口
+
+* 文件系统层次结构标准（FHS）
+
+** FHS：标准的目录结构
+:PROPERTIES:
+:BEAMER_ENV: frame
+:END:
+
+  + 根目录（/）是所有文件和目录的起点，标准的目录结构确保了不同Linux发行版之间的一致性。
+
+#+BEGIN_SRC latex
+  \centering
+  \begin{tikzpicture}[
+    node distance=1cm and 0.5cm,
+    dirnode/.style={rectangle, rounded corners=3pt, draw=blue!50, fill=blue!10, thick, minimum width=2cm, align=center}
+    ]
+    \node[dirnode] (root) {/ (根目录)};
+    \node[dirnode, below left=of root] (bin) {/bin};
+    \node[dirnode, below=of root] (etc) {/etc};
+    \node[dirnode, below right=of root] (home) {/home};
+    \node[dirnode, below=of bin] (usr) {/usr};
+    \node[dirnode, below=of home] (var) {/var};
+    \node[dirnode, below=of etc] (boot) {/boot};
+    \draw[->, thick] (root) -- (bin);
+    \draw[->, thick] (root) -- (etc);
+    \draw[->, thick] (root) -- (home);
+    \draw[->, thick] (root) -- (usr);
+    \draw[->, thick] (root) -- (var);
+    \draw[->, thick] (root) -- (boot);
+  \end{tikzpicture}
+#+END_SRC
+
+** 核心目录功能
+   :PROPERTIES:
+   :BEAMER_ENV: frame
+   :END:
+
+   |-------+--------------------------------|
+   | 目录  | 主要功能                        |
+   |-------+--------------------------------|
+   | /bin  | 存放系统基本命令（二进制可执行文件） |
+   | /etc  | 系统配置文件存放目录              |
+   | /home | 普通用户的家目录                 |
+   | /root | root用户的家目录                 |
+   | /usr  | 用户程序与只读数据                |
+   | /var  | 存放经常变化的文件（日志、缓存等）  |
+   | /tmp  | 临时文件目录                     |
+   | /boot | 系统启动文件                     |
+   | /dev  | 设备文件目录                     |
+   | /proc | 虚拟文件系统，提供内核和进程信息    |
+   |-------+--------------------------------|
+
+* 文件系统核心组件
+** 文件系统核心概念
+:PROPERTIES:
+:BEAMER_ENV: frame
+:END:
+
+*** Inode 结构
+:PROPERTIES:
+:BEAMER_COL: 0.45
+:END:
+**** Inode 结构
+:PROPERTIES:
+:BEAMER_ENV: block
+:END:
+- 每个文件对应一个inode
+- 存储文件的元数据
+- 权限、所有者、大小、时间戳
+- 不包含文件名
+
+*** 数据块（Block）
+:PROPERTIES:
+:BEAMER_COL: 0.45
+:END:
+
+**** 数据块
+:PROPERTIES:
+:BEAMER_ENV: block
+:END:
+
+- 实际存储文件内容的基本单位
+- 块大小可配置（1K, 2K, 4K）
+- 影响磁盘利用率和性能
+
+*** 超级块（Superblock）
+:PROPERTIES:
+:BEAMER_ENV: block
+:END:
+记录整个文件系统的整体信息，包括inode和block的总量、使用情况等。
+
+* 常见文件系统类型
+:PROPERTIES:
+:BEAMER_ENV: frame
+:END:
+
+** 主流文件系统比较
+:PROPERTIES:
+:BEAMER_COL: 0.32
+:END:
+
+*** Ext4 文件系统
+:PROPERTIES:
+:BEAMER_ENV: block
+:END:
+最常用
+- 日志功能
+- 最大支持1EB
+- 向后兼容
+
+** 主流文件系统比较
+:PROPERTIES:
+:BEAMER_COL: 0.32
+:END:
+*** XFS 文件系统
+:PROPERTIES:
+:BEAMER_ENV: block
+:END:
+高性能
+- 大文件优化
+- 高并发
+- 在线调整大小
+
+** 主流文件系统比较
+:PROPERTIES:
+:BEAMER_COL: 0.32
+:END:
+*** Btrfs 文件系统
+:PROPERTIES:
+:BEAMER_ENV: block
+:END:
+先进功能
+- 写时复制
+- 快照功能
+- 数据校验
+
+* 虚拟文件系统（VFS）
+:PROPERTIES:
+:BEAMER_ENV: frame
+:END:
+
+** VFS 的作用与意义
+:PROPERTIES:
+:BEAMER_ENV: block
+:END:
+VFS为应用程序提供统一的操作接口，屏蔽不同文件系统的实现差异，使Linux能同时支持多种文件系统。
+
+** VFS 的作用与意义
+:PROPERTIES:
+:BEAMER_ENV: ignoreheading
+:END:
+
+#+BEGIN_SRC latex
+  \centering
+  \begin{tikzpicture}[
+    app/.style={rectangle, draw=green!50, fill=green!10, minimum width=2.5cm, minimum height=0.8cm},
+    vfs/.style={rectangle, draw=blue!50, fill=blue!10, minimum width=3cm, minimum height=0.8cm},
+    fs/.style={rectangle, draw=red!50, fill=red!10, minimum width=2.5cm, minimum height=0.8cm}
+    ]
+    \node[app] (app1) {应用程序};
+    \node[vfs, below=0.5cm of app1] (vfs) {虚拟文件系统（VFS）};
+    \node[fs, below left=0.5cm and 0.2cm of vfs] (ext4) {Ext4};
+    \node[fs, below=0.5cm of vfs] (xfs) {XFS};
+    \node[fs, below right=0.5cm and 0.2cm of vfs] (btrfs) {Btrfs};
+    \draw[->] (app1) -- (vfs);
+    \draw[->] (vfs) -- (ext4);
+    \draw[->] (vfs) -- (xfs);
+    \draw[->] (vfs) -- (btrfs);
+  \end{tikzpicture}
+#+END_SRC
+
+* 文件系统管理与实践
+** 常用管理命令
+:PROPERTIES:
+:BEAMER_ENV: frame
+:END:
+#+LATEX:\scriptsize
+*** 查看磁盘空间
+:PROPERTIES:
+:BEAMER_ENV: exampleblock
+:END:
+
+#+BEGIN_SRC bash
+# 查看磁盘使用情况
+df -h
+
+# 查看目录大小
+du -sh /home/*
+
+# 检查文件系统
+fsck /dev/sda1
+#+END_SRC
+
+*** 挂载文件系统
+:PROPERTIES:
+:BEAMER_ENV: exampleblock
+:END:
+
+#+BEGIN_SRC bash
+# 挂载设备
+mount /dev/sdb1 /mnt/data
+
+# 自动挂载
+/dev/sdb1 /mnt/data ext4 defaults 0 0
+#+END_SRC
+
+** 最佳实践建议
+:PROPERTIES:
+:BEAMER_ENV: frame
+:END:
+- 为 /home 创建独立分区：便于系统升级和重装
+- 根据用途选择文件系统：
+  - 桌面系统：Ext4（稳定）
+  - 服务器：XFS（性能）
+  - 数据备份：Btrfs（快照）
+- 定期检查磁盘空间
+- 重要数据定期备份
+- 使用日志文件系统：提高可靠性
+
+* 总结
+:PROPERTIES:
+:BEAMER_ENV: frame
+:END:
+
+** 关键要点回顾
+- Linux 文件系统采用树状目录结构，从根目录（/）开始
+- FHS标准定义了目录结构的规范性
+- 通过inode和数据块管理文件
+- 支持多种文件系统类型，各有适用场景
+- 虚拟文件系统（VFS）提供了统一的访问接口
+- 合理的分区规划和文件系统选择很重要
+
+** 学习建议
+:PROPERTIES:
+:BEAMER_ENV: block
+:END:
+多使用命令行工具实践，理解不同文件系统的特性与优劣，关注文件系统的发展与新特性。
+
+* 谢谢！
+:PROPERTIES:
+:BEAMER_ENV: frame
+:BEAMER_OPT: plain
+:END:
+
+\begin{center}
+\Huge 谢谢！\\
+\vspace{1cm}
+\large 问题与讨论
+\end{center}

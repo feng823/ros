@@ -1,0 +1,148 @@
+\documentclass{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+
+\usetheme{Madrid}
+\usecolortheme{seahorse}
+
+\title{常用软件安装与配置}
+\author{Shao Feng}
+\date{\today}
+
+\begin{document}
+
+\frame{\titlepage}
+
+\begin{frame}{目录}
+\tableofcontents
+\end{frame}
+
+\section{中文输入法的安装与配置}
+
+\begin{frame}[fragile]{中文输入法框架选择}
+\begin{block}{Fcitx5 (推荐)}
+\begin{itemize}
+\item 现代、轻量、可定制性强
+\item 社区支持活跃
+\item 适合大多数用户
+\end{itemize}
+\end{block}
+
+\begin{block}{IBus (备选)}
+\begin{itemize}
+\item 简洁、稳定
+\item 部分桌面环境集成良好
+\item 适合GNOME用户
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{安装Fcitx5输入法}
+\begin{enumerate}
+\item 安装核心组件
+\begin{lstlisting}[language=bash]
+sudo pacman -S fcitx5 fcitx5-chinese-addons
+fcitx5-configtool
+\end{lstlisting}
+
+\item 配置环境变量
+\begin{lstlisting}[language=bash]
+mkdir -p ~/.config/environment.d
+# 创建im.conf文件
+\end{lstlisting}
+
+\item 重启系统或重新登录
+\item 通过配置工具添加中文输入法
+\end{enumerate}
+\end{frame}
+
+\begin{frame}[fragile]{环境变量配置}
+在 \texttt{\~/.config/environment.d/im.conf} 文件中添加：
+\begin{lstlisting}
+GTK_IM_MODULE=fcitx
+QT_IM_MODULE=fcitx
+XMODIFIERS=@im=fcitx
+\end{lstlisting}
+\end{frame}
+
+\section{常用办公软件安装}
+
+\begin{frame}{WPS Office安装}
+\begin{block}{推荐版本}
+\begin{itemize}
+\item \texttt{wps-office-365-edu}（目前最好）
+\item \texttt{wps-office-fonts}
+\item \texttt{ttf-wps-win10}
+\item \texttt{ttf-wps-fonts}
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{即时通讯软件}
+\begin{columns}
+\column{0.5\textwidth}
+\begin{block}{QQ安装}
+\begin{lstlisting}[language=bash]
+yay -S linuxqq
+\end{lstlisting}
+\end{block}
+
+\column{0.5\textwidth}
+\begin{block}{微信安装}
+\begin{lstlisting}[language=bash]
+yay -S wechat-bin
+\end{lstlisting}
+\end{block}
+\end{columns}
+\end{frame}
+
+\section{其他实用工具}
+
+\begin{frame}[fragile]{百度云盘}
+\begin{lstlisting}[language=bash]
+yay -S baidunetdisk-bin
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{PDF工具推荐}
+\begin{itemize}
+\item \textbf{mupdf}：轻量级PDF阅读器
+\item \textbf{llpp}：基于mupdf的PDF查看器
+\end{itemize}
+\end{frame}
+
+\begin{frame}{编辑器介绍}
+\begin{columns}
+\column{0.5\textwidth}
+\begin{block}{Vi/Vim}
+\begin{itemize}
+\item 强大的文本编辑器
+\item 模态编辑
+\item 高度可定制
+\end{itemize}
+\end{block}
+
+\column{0.5\textwidth}
+\begin{block}{Emacs}
+\begin{itemize}
+\item 可扩展的编辑器
+\item Lisp语言扩展
+\item 功能丰富
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{总结}
+\begin{itemize}
+\item 中文输入法：推荐Fcitx5框架
+\item 办公软件：WPS Office功能完整
+\item 通讯工具：QQ、微信都有Linux版本
+\item 云存储：百度云盘支持良好
+\item PDF工具：mupdf轻量高效
+\end{itemize}
+\end{frame}
+
+\end{document}

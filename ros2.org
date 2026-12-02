@@ -1,6 +1,9 @@
 * ros
 ** ros 官方文档
    https://docs.ros.org/
+   小海龟的介绍
+   https://docs.ros.org/en/humble/Tutorials/Beginner-CLI-Tools/Introducing-Turtlesim/Introducing-Turtlesim.html
+
 ** 授课
 *** TODO 2026秋
     |------+-----------+--------------------|
@@ -25,9 +28,9 @@
     |------+-----------+--------------------|
 
 *** TODO 问题调查
-    
+
 **** TODO launch的使用
 
 **** TODO 贪吃的小乌龟
-     
+
 ***** TODO 小乌龟的创建

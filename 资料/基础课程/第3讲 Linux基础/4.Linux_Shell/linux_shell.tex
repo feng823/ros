@@ -1,0 +1,263 @@
+\documentclass[10pt,xcolor={dvipsnames,table}]{beamer}
+% 使用ctexbeamer文档类，这是支持中文最简便可靠的方式[6](@ref)
+\usetheme{Madrid}
+\usecolortheme{seahorse}
+
+% 中文支持配置：使用ctex宏包并设置参数[6,7](@ref)
+\usepackage[UTF8, scheme=plain]{ctex} % scheme=plain避免beamer样式被修改[6](@ref)
+
+% 其他必要的宏包
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{amsmath}
+\usepackage{booktabs} % 用于三线表
+
+\lstset{
+    language=Bash,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!60!black},
+    stringstyle=\color{red},
+    showstringspaces=false,
+    breaklines=true,
+    frame=single
+}
+
+\title{Linux Shell 基础}
+%\subtitle{计算机专业Linux基础课程}
+\author{邵峰}
+\institute{计算机与人工智能学院}
+\date{\today}
+
+\begin{document}
+
+% 标题页
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% 课程目标
+\begin{frame}{本课目标}
+    \begin{itemize}
+        \item 理解Shell的基本概念和作用
+        \item 掌握常用的Shell命令和操作技巧
+        \item 能够编写简单的Shell脚本
+        \item 了解Shell在系统管理和自动化任务中的应用
+    \end{itemize}
+\end{frame}
+
+% 目录
+\begin{frame}{课程内容}
+    \tableofcontents
+\end{frame}
+
+\section{Shell基础概念}
+\begin{frame}{什么是Shell？}
+    \begin{block}{Shell的定义}
+        Shell是用户与操作系统内核之间的接口程序，它接收用户输入的命令并执行。
+    \end{block}
+
+    \begin{itemize}
+        \item \textbf{命令解释器}：解释和执行用户输入的命令
+        \item \textbf{脚本语言}：支持编程结构，可编写自动化脚本
+        \item \textbf{用户环境}：提供工作环境配置和个性化设置
+    \end{itemize}
+
+    \begin{example}
+        常见的Shell类型：Bash（Bourne Again Shell）、Zsh、Ksh、Csh等。
+    \end{example}
+\end{frame}
+
+\section{常用Shell命令}
+\begin{frame}{文件和目录管理}
+    \begin{tabular}{ll}
+        \textbf{命令} & \textbf{功能描述} \\
+        \hline
+        \texttt{ls} & 列出目录内容 \\
+        \texttt{cd} & 切换工作目录 \\
+        \texttt{pwd} & 显示当前目录路径 \\
+        \texttt{mkdir} & 创建新目录 \\
+        \texttt{rm} & 删除文件或目录 \\
+        \texttt{cp} & 复制文件或目录 \\
+        \texttt{mv} & 移动或重命名文件 \\
+    \end{tabular}
+\end{frame}
+
+\begin{frame}[fragile]{命令操作示例}
+    \begin{exampleblock}{基本命令使用}
+        \begin{lstlisting}
+# 查看当前目录
+pwd
+
+# 列出详细文件信息
+ls -l
+
+# 创建多级目录
+mkdir -p project/src/main
+
+# 切换到家目录
+cd ~
+        \end{lstlisting}
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}{文本处理工具}
+    \scriptsize
+    \begin{tabular}{lp{0.7\textwidth}}
+        \textbf{命令} & \textbf{描述} \\
+        \hline
+        \texttt{cat} & 显示文件内容 \\
+        \texttt{grep} & 文本搜索工具，支持正则表达式 \\
+        \texttt{head/tail} & 查看文件开头/结尾部分 \\
+        \texttt{sed} & 流编辑器，用于文本替换和处理 \\
+        \texttt{awk} & 强大的文本处理语言 \\
+        \texttt{sort} & 对文本行进行排序 \\
+        \texttt{uniq} & 报告或忽略重复行 \\
+    \end{tabular}
+\end{frame}
+
+\section{Shell脚本编程基础}
+\begin{frame}[fragile]{脚本基本结构}
+    \begin{block}{Shell脚本组成要素}
+        \begin{enumerate}
+            \item Shebang行：指定解释器
+            \item 注释：说明脚本功能
+            \item 可执行语句：实现具体功能
+        \end{enumerate}
+    \end{block}
+
+    \begin{exampleblock}{简单的Shell脚本示例}
+        \begin{lstlisting}
+#!/bin/bash
+# 这是一个简单的Shell脚本示例
+echo "Hello, Shell Programming!"
+echo "当前日期: $(date)"
+echo "当前用户: $(whoami)"
+        \end{lstlisting}
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}[fragile]{变量和参数}
+    \begin{itemize}
+        \item \textbf{变量定义}：\texttt{variable\_name=value}（等号两边不能有空格）
+        \item \textbf{变量引用}：\texttt{\$variable\_name} 或 \texttt{\$\{variable\_name\}}
+        \item \textbf{特殊变量}：
+        \begin{itemize}
+            \item \texttt{\$0}：脚本名称
+            \item \texttt{\$1-\$9}：位置参数
+            \item \texttt{\$\#}：参数个数
+            \item \texttt{\$*}：所有参数
+        \end{itemize}
+    \end{itemize}
+
+    \begin{exampleblock}{变量使用示例}
+        \begin{lstlisting}
+#!/bin/bash
+name="Linux学生"
+echo "你好, $name"
+echo "第一个参数: $1"
+echo "参数个数: $#"
+        \end{lstlisting}
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}[fragile]{条件判断}
+    \begin{block}{if-then-else结构}
+        \begin{lstlisting}
+if [ 条件测试 ]; then
+    # 条件为真时执行的命令
+else
+    # 条件为假时执行的命令
+fi
+        \end{lstlisting}
+    \end{block}
+
+    \begin{exampleblock}{文件判断示例}
+        \begin{lstlisting}
+if [ -f "$1" ]; then
+    echo "文件 $1 存在"
+else
+    echo "文件 $1 不存在"
+fi
+        \end{lstlisting}
+    \end{exampleblock}
+\end{frame}
+
+\section{实战案例与进阶技巧}
+\begin{frame}[fragile]{系统监控脚本}
+    \begin{exampleblock}{简单的系统监控脚本}
+        \begin{lstlisting}
+#!/bin/bash
+# 系统监控脚本
+
+echo "=== 系统状态报告 ==="
+echo "主机名: $(hostname)"
+echo "运行时间: $(uptime)"
+echo "磁盘使用情况:"
+df -h | grep -v tmpfs
+echo "内存使用情况:"
+free -h
+
+# 检查磁盘空间警告
+if [ $(df / --output=pcent | tail -1 | tr -d '% ') -gt 90 ]; then
+    echo "警告: 根分区磁盘空间不足!"
+fi
+        \end{lstlisting}
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Shell编程最佳实践}
+    \begin{block}{编写高质量Shell脚本的建议}
+        \begin{itemize}
+            \item \textbf{添加注释}：说明脚本功能和重要逻辑
+            \item \textbf{错误处理}：检查命令执行结果，处理异常情况
+            \item \textbf{输入验证}：验证参数和用户输入的合法性
+            \item \textbf{代码风格}：保持一致的缩进和命名规范
+            \item \textbf{测试调试}：使用\texttt{set -x}进行调试
+        \end{itemize}
+    \end{block}
+
+    \begin{alertblock}{注意事项}
+        \begin{itemize}
+            \item 谨慎使用\texttt{rm -rf}等危险命令
+            \item 脚本中使用绝对路径或验证路径存在性
+            \item 处理文件名中的特殊字符和空格
+        \end{itemize}
+    \end{alertblock}
+\end{frame}
+
+\section{总结与练习}
+\begin{frame}{课程总结}
+    \begin{itemize}
+        \item \textbf{Shell基础}：理解了Shell的概念、作用和常见类型
+        \item \textbf{常用命令}：掌握了文件管理、文本处理等基本命令
+        \item \textbf{脚本编程}：学会了变量、条件判断等编程基础
+        \item \textbf{实战应用}：了解了Shell在系统管理中的实际应用
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{课后练习}
+    \begin{block}{基础练习}
+        \begin{enumerate}
+            \item 编写脚本，备份指定目录到备份目录
+            \item 创建脚本，查找并显示指定大小的文件
+            \item 实现日志分析脚本，统计错误信息出现次数
+        \end{enumerate}
+    \end{block}
+
+    \begin{block}{进阶挑战}
+        \begin{enumerate}
+            \item 设计系统健康检查脚本，生成HTML格式报告
+            \item 实现自动化部署脚本，包含版本检查和回滚功能
+        \end{enumerate}
+    \end{block}
+\end{frame}
+
+\begin{frame}
+    \centering
+    \Huge\textbf{谢谢！}\\
+    \vspace{1cm}
+    \large 问题与讨论
+\end{frame}
+\end{document}

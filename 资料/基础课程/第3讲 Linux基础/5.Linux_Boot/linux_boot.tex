@@ -1,0 +1,321 @@
+\documentclass{beamer}
+\usetheme{Madrid}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{amsmath}
+\usepackage{ctex}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{shapes, arrows, positioning, calc, chains}
+\hypersetup{hidelinks}
+
+% 设置代码样式
+\lstset{
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green},
+    stringstyle=\color{red},
+    frame=single,
+    breaklines=true,
+    numbers=left,
+    numberstyle=\tiny\color{gray}
+}
+
+\title{Linux系统启动过程详解}
+\subtitle{从GRUB到桌面环境}
+\author{shaosf@lnnu.edu.cn}
+\institute{计算机与人工智能学院}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+    \titlepage
+\end{frame}
+
+\begin{frame}{目录}
+    \tableofcontents
+\end{frame}
+
+\section{Linux启动过程概述}
+\begin{frame}{Linux启动过程概述}
+    Linux系统启动是一个多阶段的接力过程：
+    \begin{itemize}
+        \item 第一阶段：固件初始化（BIOS/UEFI）
+        \item 第二阶段：引导加载器（GRUB2）
+        \item 第三阶段：内核初始化
+        \item 第四阶段：系统初始化（systemd/init）
+        \item 第五阶段：用户界面启动
+    \end{itemize}
+\end{frame}
+
+\section{Linux启动流程图}
+\begin{frame}{Linux系统启动流程图}
+    \begin{figure}
+        \centering
+        \scriptsize
+        \begin{tikzpicture}[
+            node distance=0.3cm and 0.6cm,
+            startstop/.style={rectangle, rounded corners, minimum width=2.8cm, minimum height=0.6cm, text centered, draw=black, fill=red!30, font=\tiny},
+            process/.style={rectangle, minimum width=2.8cm, minimum height=0.6cm, text centered, draw=black, fill=orange!30, font=\tiny},
+            arrow/.style={thick,->,>=stealth}
+        ]
+
+        % 使用chain排列节点
+        \begin{scope}[start chain=going below, every node/.style={on chain}]
+            \node (bios) [startstop] {BIOS/UEFI初始化};
+            \node (mbr) [process] {MBR引导};
+            \node (grub) [process] {GRUB引导加载器};
+            \node (kernel) [process] {内核加载与初始化};
+            \node (initramfs) [process] {initramfs加载};
+            \node (init) [process] {init进程启动};
+            \node (systemd) [process] {systemd服务管理};
+            \node (login) [process] {登录管理器};
+            \node (desktop) [startstop] {桌面环境启动};
+        \end{scope}
+
+        % 连接箭头
+        \draw [arrow] (bios) -- (mbr);
+        \draw [arrow] (mbr) -- (grub);
+        \draw [arrow] (grub) -- (kernel);
+        \draw [arrow] (kernel) -- (initramfs);
+        \draw [arrow] (initramfs) -- (init);
+        \draw [arrow] (init) -- (systemd);
+        \draw [arrow] (systemd) -- (login);
+        \draw [arrow] (login) -- (desktop);
+
+        \end{tikzpicture}
+        \caption{Linux系统完整启动流程图}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{详细启动流程分解}
+    \begin{figure}
+        \centering
+        \scriptsize
+        \begin{tikzpicture}[
+            node distance=0.5cm and 0.5cm, % 水平间距从0.8cm减少到0.5cm（缩小37.5%）
+            box/.style={rectangle, rounded corners,
+                minimum width=2.0cm, minimum height=0.7cm, % 宽度从3.0cm减少到2.0cm（缩小33.3%）
+                text centered, draw=black, fill=blue!20, font=\tiny,
+                inner sep=1pt},
+            stage/.style={rectangle, rounded corners,
+                minimum width=2.0cm, minimum height=0.5cm, % 宽度从3.0cm减少到2.0cm
+                text centered, draw=black, fill=red!30, font=\bfseries\tiny},
+            arrow/.style={thick,->,>=stealth}
+        ]
+
+        % 阶段标题行 - 水平间距减少到0.5cm
+        \node (stage1) [stage] at (0,0) {阶段1:固件};
+        \node (stage2) [stage, right=0.5cm of stage1] {阶段2:引导};
+        \node (stage3) [stage, right=0.5cm of stage2] {阶段3:内核};
+        \node (stage4) [stage, right=0.5cm of stage3] {阶段4:系统};
+        \node (stage5) [stage, right=0.5cm of stage4] {阶段5:用户};
+
+        % 第一阶段步骤 - 节点宽度已通过样式统一缩小
+        \node (bios) [box, below=0.4cm of stage1] {BIOS/UEFI};
+        \node (hwcheck) [box, below=0.3cm of bios] {硬件检测};
+        \node (bootdev) [box, below=0.3cm of hwcheck] {引导选择};
+
+        % 第二阶段步骤
+        \node (mbr) [box, below=0.4cm of stage2] {读MBR};
+        \node (grubmenu) [box, below=0.3cm of mbr] {GRUB菜单};
+        \node (loadkernel) [box, below=0.3cm of grubmenu] {加载内核};
+
+        % 第三阶段步骤
+        \node (kernelinit) [box, below=0.4cm of stage3] {内核初始化};
+        \node (drivers) [box, below=0.3cm of kernelinit] {驱动加载};
+        \node (rootfs) [box, below=0.3cm of drivers] {挂载根文件系统};
+
+        % 第四阶段步骤
+        \node (initprocess) [box, below=0.4cm of stage4] {启动init};
+        \node (services) [box, below=0.3cm of initprocess] {服务启动};
+        \node (runlevel) [box, below=0.3cm of services] {运行级别};
+
+        % 第五阶段步骤
+        \node (displaymgr) [box, below=0.4cm of stage5] {显示管理器};
+        \node (login) [box, below=0.3cm of displaymgr] {用户登录};
+        \node (desktop) [box, below=0.3cm of login] {桌面加载};
+
+        % 连接箭头 - 保持原有逻辑，位置自动适应新节点尺寸
+        \draw [arrow] (bios) -- (hwcheck);
+        \draw [arrow] (hwcheck) -- (bootdev);
+        \draw [arrow] (bootdev.east) -- ++(0.2,0) |- ([xshift=-0.1cm]mbr.west);
+
+        \draw [arrow] (mbr) -- (grubmenu);
+        \draw [arrow] (grubmenu) -- (loadkernel);
+        \draw [arrow] (loadkernel.east) -- ++(0.2,0) |- ([xshift=-0.1cm]kernelinit.west);
+
+        \draw [arrow] (kernelinit) -- (drivers);
+        \draw [arrow] (drivers) -- (rootfs);
+        \draw [arrow] (rootfs.east) -- ++(0.2,0) |- ([xshift=-0.1cm]initprocess.west);
+
+        \draw [arrow] (initprocess) -- (services);
+        \draw [arrow] (services) -- (runlevel);
+        \draw [arrow] (runlevel.east) -- ++(0.2,0) |- ([xshift=-0.1cm]displaymgr.west);
+
+        \draw [arrow] (displaymgr) -- (login);
+        \draw [arrow] (login) -- (desktop);
+
+        \end{tikzpicture}
+        \caption{Linux启动过程详细步骤分解}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{GRUB引导详细流程}
+    \begin{figure}
+        \centering
+        \tiny
+        \begin{tikzpicture}[
+            node distance=0.3cm and 0.5cm,
+            startstop/.style={rectangle, rounded corners, minimum width=2.5cm, minimum height=0.5cm, text centered, draw=black, fill=red!20},
+            process/.style={rectangle, minimum width=2.5cm, minimum height=0.5cm, text width=9cm, centered, draw=black, fill=orange!20},
+            arrow/.style={thick,->,>=stealth}
+        ]
+
+        % 使用chain排列节点
+        \begin{scope}[start chain=going below, every node/.style={on chain, font=\tiny}]
+            \node (bios) [startstop] {BIOS/UEFI启动};
+            \node (stage1) [process] {GRUB Stage 1\\(MBR引导代码)};
+            \node (stage1_5) [process] {GRUB Stage 1.5\\(文件系统驱动)};
+            \node (stage2) [process] {GRUB Stage 2\\(核心引导程序)};
+            \node (config) [process] {读取GRUB配置};
+            \node (menu) [process] {显示引导菜单};
+            \node (load) [process] {加载内核与initrd};
+            \node (kernel) [startstop] {启动内核};
+        \end{scope}
+
+        % 连接箭头
+        \foreach \from/\to in {bios/stage1, stage1/stage1_5, stage1_5/stage2,
+                              stage2/config, config/menu, menu/load, load/kernel} {
+            \draw [arrow] (\from) -- (\to);
+        }
+
+        % 紧凑的标注
+        \node [text width=3cm, align=left, font=\tiny] at (3.5,-2.5) {
+            \textbf{GRUB阶段说明:}
+            \begin{itemize}
+                \item Stage 1: MBR引导代码
+                \item Stage 1.5: 文件系统驱动
+                \item Stage 2: 完整核心功能
+            \end{itemize}
+        };
+
+        \end{tikzpicture}
+        \caption{GRUB多阶段引导流程详解}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{内核初始化与systemd启动流程}
+    \begin{figure}
+        \centering
+        \tiny
+        \begin{tikzpicture}[
+            box/.style={rectangle, rounded corners, minimum width=2.8cm, minimum height=0.4cm, text centered, draw=black, font=\tiny},
+            arrow/.style={thick,->,>=stealth},
+            node distance=0.2cm
+        ]
+
+        % 内核初始化部分 - 紧凑排列
+        \node (kernel) [box, fill=blue!20] at (0,0) {内核加载到内存};
+        \node (decompress) [box, fill=blue!20, below=of kernel] {内核解压缩};
+        \node (hardware) [box, fill=blue!20, below=of decompress] {硬件检测与初始化};
+        \node (initramfs) [box, fill=blue!20, below=of hardware] {initramfs加载驱动};
+        \node (rootfs) [box, fill=blue!20, below=of initramfs] {挂载根文件系统};
+        \node (init) [box, fill=blue!20, below=of rootfs] {启动init进程};
+
+        % systemd部分 - 紧凑排列
+        \node (systemd) [box, fill=green!20] at (3.5,0) {systemd初始化};
+        \node (sysinit) [box, fill=green!20, below=of systemd] {sysinit.target};
+        \node (basic) [box, fill=green!20, below=of sysinit] {basic.target};
+        \node (multi) [box, fill=green!20, below=of basic] {multi-user.target};
+        \node (graphical) [box, fill=green!20, below=of multi] {graphical.target};
+        \node (login) [box, fill=green!20, below=of graphical] {登录管理器启动};
+
+        % 连接线
+        \foreach \from/\to in {kernel/decompress, decompress/hardware, hardware/initramfs,
+                              initramfs/rootfs, rootfs/init, systemd/sysinit, sysinit/basic,
+                              basic/multi, multi/graphical, graphical/login} {
+            \draw [arrow] (\from) -- (\to);
+        }
+
+        % 连接两个流程
+        \draw [arrow, dashed] (init.east) -- ++(0.5,0) |- (systemd.west);
+
+        % 紧凑的标注
+        \node [text width=3cm, align=left, font=\tiny] at (-1.8,-1.5) {
+            \textbf{内核初始化:}
+            \begin{itemize}
+                \item 硬件抽象层建立
+                \item 内存管理初始化
+                \item 设备驱动加载
+            \end{itemize}
+        };
+
+        \node [text width=3cm, align=left, font=\tiny] at (5.3,-1.5) {
+            \textbf{systemd目标:}
+            \begin{itemize}
+                \item 并行启动服务
+                \item 依赖关系管理
+                \item 运行级别控制
+            \end{itemize}
+        };
+
+        \end{tikzpicture}
+        \caption{内核初始化与systemd启动流程对比}
+    \end{figure}
+\end{frame}
+
+% 以下部分保持原有内容不变
+\section{第一阶段：固件初始化}
+\begin{frame}{BIOS/UEFI初始化}
+    \begin{block}{加电自检（POST）}
+        \begin{itemize}
+            \item 主板固件（BIOS或UEFI）执行硬件检测
+            \item 检查CPU、内存、存储设备等关键硬件
+            \item 根据配置确定启动设备顺序
+        \end{itemize}
+    \end{block}
+
+    \begin{block}{主引导记录（MBR）}
+        \begin{itemize}
+            \item 读取硬盘第一个扇区（512字节）
+            \item 前446字节包含引导代码
+            \item 后续64字节为分区表，最后2字节为魔数0xAA55
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+% 其他原有章节保持不变...
+\section{总结}
+\begin{frame}{Linux启动过程总结}
+    \begin{block}{关键阶段回顾}
+        \begin{itemize}
+            \item 固件阶段：硬件初始化，确定启动设备
+            \item 引导阶段：GRUB加载内核和initramfs
+            \item 内核阶段：初始化硬件，挂载根文件系统
+            \item 初始化阶段：systemd/init启动系统服务
+            \item 用户阶段：显示管理器与桌面环境启动
+        \end{itemize}
+    \end{block}
+
+    \begin{alertblock}{现代Linux变化}
+        \begin{itemize}
+            \item 从传统的BIOS/MBR向UEFI/GPT发展
+            \item 从SysV init向systemd迁移
+            \item 从X11向Wayland显示协议过渡
+        \end{itemize}
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}
+    \centering
+    \Huge{谢谢！}
+
+    \vspace{1cm}
+    \Large{问答环节}
+\end{frame}
+
+\end{document}

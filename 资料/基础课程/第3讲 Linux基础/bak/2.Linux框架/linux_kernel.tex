@@ -1,0 +1,74 @@
+\documentclass[tikz,border=3mm]{standalone}
+\usepackage{tikz}
+\usepackage{ctex}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+
+\begin{document}
+\begin{tikzpicture}[scale=0.8]
+
+% 定义颜色
+\definecolor{kernel}{RGB}{44,62,80}   % 深蓝色代表内核空间
+\definecolor{user}{RGB}{230,230,230}  % 浅灰色代表用户空间
+\definecolor{hardware}{RGB}{128,128,128} % 灰色代表硬件
+
+% 绘制硬件层
+\draw[fill=hardware] (0,0) rectangle (15,2);
+\node at (7.5,1) [above] {硬件资源};
+
+% 绘制内核空间
+\draw[fill=kernel] (0,2) rectangle (15,6);
+\node at (7.5,4) [align=center] {内核空间\\(Ring 0)\\特权模式};
+\foreach \x/\y/\txt in {
+    1/3/进程管理,
+    2/3/内存管理,
+    3/3/设备驱动,
+    4/3/文件系统,
+    5/3/网络协议栈
+}{
+    \node[draw, rectangle, fill=white, minimum width=2cm] at (2.6*\x-0.3,\y) {\txt};
+}
+
+% 绘制用户空间
+\draw[fill=user] (0,6) rectangle (15,10);
+\node at (7.5,8) [align=center] {用户空间\\(Ring 3)\\应用程序};
+
+% 绘制典型用户进程
+\foreach \x/\y/\name in {
+    1/7/Bash,
+    2/7/Python,
+    3/7/Web服务器,
+    4/7/数据库,
+    5/7/图形界面
+}{
+    \node[draw, rectangle, fill=white, minimum width=2cm] at (2.6*\x-0.3,\y) {\name};
+}
+
+% 绘制系统调用接口
+%\draw[-{Triangle[angle=60:3pt]}, ultra thick]
+%    (2,5) -- node[midway, above, text=white] {系统调用} (2,3.5);  % 保持原始位置
+%\draw[-{Triangle[angle=60:3pt]}, ultra thick]
+%    (4,5) -- node[midway, above, text=white] {系统调用} (4,3.5); % 向上移动箭头起点
+%\draw[-{Triangle[angle=60:3pt]}, ultra thick]
+%    (6,5) -- node[midway, above, text=white] {系统调用} (6,3.5);   % 进一步向上移动箭头起点
+
+\foreach \x/\y in {
+  1/5,
+  2/5,
+  3/5,
+  4/5,
+  5/5
+}{
+  \draw[white, -{Triangle[angle=60:3pt]}, ultra thick]
+  (2.6*\x-0.3,\y+1) -- node[midway, above, text=white] {系统调用} (2.6*\x-0.3, \y-1.5);
+}
+
+% 添加隔离带
+\draw[ultra thick, red] (0,2.5) -- (15,2.5);
+\node at (7.5,2.7) [red, rotate=90] {权限隔离边界};
+
+% 添加注释箭头
+\draw[-{Stealth[]}, dashed]
+    (1.5,7.5) to[out=-90,in=90] (1.5,5.5) node[below] {用户程序通过系统调用访问内核};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,326 @@
+\documentclass{beamer}
+\usetheme{Madrid}
+\usepackage[UTF8]{ctex}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{multirow}
+\usepackage{xcolor}
+
+\title{国产Linux操作系统全面解析}
+\author{邵峰}
+\institute{计算机与人工智能学院}
+\date{\today}
+
+\begin{document}
+
+\frame{\titlepage}
+
+\begin{frame}
+\frametitle{目录}
+\tableofcontents
+\end{frame}
+
+\section{国产Linux系统概览}
+\begin{frame}
+\frametitle{国产Linux发行版发展态势}
+\begin{block}{总体特征}
+\begin{itemize}
+\item \textbf{核心技术自主可控}：在信息安全保障方面持续取得重要进展
+\item \textbf{应用生态繁荣}：在党政、金融、能源等关键领域快速推广
+\item \textbf{市场集中度高}：麒麟软件和统信软件双头主导格局形成
+\end{itemize}
+\end{block}
+
+\begin{alertblock}{最新突破}
+\begin{itemize}
+\item 银河麒麟操作系统V11基于6.6内核构建，是我国首个6.6内核商用操作系统
+\item 累计部署量已超过1600万套，服务超7万家用户
+\item 连续14年保持中国Linux市场占有率第一
+\end{itemize}
+\end{alertblock}
+\end{frame}
+
+\begin{frame}
+\frametitle{主要国产Linux发行版及其上游关系}
+\tiny
+\setlength{\extrarowheight}{-2pt}
+\begin{table}
+\centering
+\caption{主要国产Linux发行版及其特点}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{2.3cm}p{4.5cm}p{3.5cm}}
+\toprule
+\textbf{发行版} & \textbf{主要特点/背景简介} & \textbf{上游发行版/技术渊源} \\
+\midrule
+深度(Deepin) & 美观易用的深度桌面环境(DDE)著称，国际知名度高，用户首选 & Debian为基础，正转向Linux根社区 \\
+统信UOS & 基于深度技术，国内政企市场占有率高，旨在打造统一国产操作系统平台 & 桌面版：Debian；服务器版：多源（Anolis, openEuler等） \\
+银河麒麟(KylinOS) & 历史悠久，源自国防科大，党政、国防等领域应用广泛，市场领先 & 桌面版：Ubuntu；服务器版：openEuler；社区：openKylin根社区 \\
+中标麒麟(NeoKylin) & 由银河麒麟与中标软件合并，主要面向行业市场 & RHEL基础，兼容CentOS生态 \\
+优麒麟(UbuntuKylin) & 由CCN联合实验室主导，为中文用户提供特色体验 & Ubuntu官方衍生 \\
+OpenEuler(欧拉) & 华为推出的服务器操作系统，开源社区推动，市场份额领先 & Linux根社区 \\
+OpenAnolis(龙蜥) & 由阿里云等企业推动，面向服务器的开源操作系统社区项目 & Linux根社区，兼容RHEL/CentOS \\
+中兴新支点 & 涵盖桌面、服务器和嵌入式领域，中央政采入围品牌 & Linux内核基础 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+\end{frame}
+
+\section{发展历程与现状}
+\begin{frame}
+\frametitle{发展背景与四阶段演进}
+\begin{block}{发展阶段划分}
+国产操作系统发展经历了四个阶段：
+\begin{enumerate}
+\item \textbf{尝试阶段（1989-1999）}：自主研发初步尝试，缺乏生态支撑
+\item \textbf{开源融入阶段（1999-2010）}：拥抱开源软件，基于Linux内核发展
+\item \textbf{协同发展阶段（2010-2019）}：国产软硬件深度融合，从不可用到可用
+\item \textbf{做大做强阶段（2020至今）}：形成规模应用，技术创新加速
+\end{enumerate}
+\end{block}
+
+\begin{exampleblock}{当前成就}
+\begin{itemize}
+\item 麒麟软件近5年推广量超1000万套，桌面系统市场份额约70\%
+\item 服务器操作系统市场份额占80\%-90\%
+\item 形成完整的国产软硬件生态体系
+\end{itemize}
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}
+\frametitle{主流系统深度解析}
+\scriptsize
+\begin{columns}
+\begin{column}{0.48\textwidth}
+\begin{block}{深度(Deepin)与统信UOS}
+\begin{itemize}
+\item \textbf{深度}：以优秀的用户体验和国际影响力著称
+\item \textbf{统信UOS}：基于深度技术，在政务和关键行业中部署广泛
+\item 覆盖大量党政机关和央企国企业务系统
+\end{itemize}
+\end{block}
+
+\begin{block}{银河麒麟}
+\begin{itemize}
+\item 拥有深厚技术底蕴，安全性要求高领域应用广泛
+\item 社区版openKylin是活跃的开源项目
+\item 支撑天问探火、空间站等国家重大航天工程
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{服务器系统生态}
+\begin{itemize}
+\item \textbf{OpenEuler}：华为推出，开源社区推动，市场份额领先
+\item \textbf{OpenAnolis}：阿里云推动，面向云原生场景
+\item 汇聚产业力量，在服务器领域进展显著
+\end{itemize}
+\end{block}
+
+\begin{block}{麒麟软件产品矩阵}
+\begin{itemize}
+\item 桌面操作系统、服务器操作系统
+\item 万物智联操作系统、工业操作系统
+\item 智算操作系统等全栈产品线
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\section{技术特色与创新}
+\begin{frame}
+\frametitle{银河麒麟V11技术突破}
+\begin{block}{内核与架构创新}
+\begin{itemize}
+\item 基于\textbf{Linux Kernel 6.6}内核构建，支持最新特性
+\item 新增\textbf{120多个自研特性}，全新定义的架构
+\item 智能好用的体验、全域可控的安全和原生开放的生态
+\end{itemize}
+\end{block}
+
+\begin{exampleblock}{安全性能突破}
+\begin{itemize}
+\item 文件保护箱、屏幕防截屏、文件传输加密等全链路安全防护
+\item 应用全生命周期保护，天御安全域管平台实现管控闭环
+\end{itemize}
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}
+  \frametitle{用户体验与生态建设}
+  \scriptsize
+\begin{columns}
+\begin{column}{0.48\textwidth}
+\begin{block}{桌面体验优化}
+\begin{itemize}
+\item 自研显示框架WLCOM支持高清视频无损播放
+\item 文件管理器多标签、智能空间等易用特性
+\item AI助手、麒麟速记、个人知识库智能化功能
+\end{itemize}
+\end{block}
+
+\begin{block}{服务器场景增强}
+\begin{itemize}
+\item AI环境易配易用，AI推理即用即优
+\item 在离线混合技术提升计算资源利用率
+\item 高性能网络协议栈支持证券交易等高端场景
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{生态建设成就}
+\begin{itemize}
+\item Kylin SDK提供超2200个开发接口
+\item 首个突破百万生态的国产操作系统
+\item 完成总量超700万项软硬件适配
+\item 与国内主流CPU、GPU全面兼容
+\end{itemize}
+\end{block}
+
+\begin{block}{典型应用场景}
+\begin{itemize}
+\item 工业制造、公共交通、能源电力
+\item 全栈信创安检管理系统（哈尔滨机场）
+\item 教育信息化（广州华美英语实验学校）
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+\section{市场格局与行业应用}
+\begin{frame}
+\frametitle{市场竞争格局分析}
+\begin{table}
+\centering
+\caption{麒麟软件与统信软件行业分布对比}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{2.5cm}p{5.5cm}p{5.5cm}}
+\toprule
+\textbf{行业领域} & \textbf{麒麟软件市场表现} & \textbf{统信软件市场表现} \\
+\midrule
+金融行业 & 服务器端优势显著，大型银行核心系统部署广泛 & 桌面端普及度高，覆盖90\%金融机构一般业务系统 \\
+党政领域 & 安全等级要求高的部门首选，深厚积淀 & 覆盖率70\%的党政机关系统，广泛部署 \\
+教育行业 & - & 优势明显，覆盖90\%教育核心与一般业务系统 \\
+央企国企 & - & 渗透率突出，覆盖80\%的央国企 \\
+其他关键行业 & 通信、能源、国防、气象、网安等领域重要部署 & 通信、能源等领域有所应用 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+\end{frame}
+
+\begin{frame}
+\frametitle{行业应用特点分析}
+\begin{block}{金融行业：高标准示范领域}
+\begin{itemize}
+\item \textbf{麒麟软件}：服务器端优势，大型银行核心系统
+\item \textbf{统信UOS}：桌面端主导，覆盖90\%金融机构一般业务
+\item 体现差异化竞争策略与协同发展格局
+\end{itemize}
+\end{block}
+
+\begin{block}{党政与关基领域}
+\begin{itemize}
+\item 银河麒麟在高安全等级部门应用广泛
+\item 累计部署量超过1600万套
+\item 服务超7万家用户，覆盖党政、金融、通信等关键领域
+\end{itemize}
+\end{block}
+\end{frame}
+
+\section{挑战机遇与未来趋势}
+\begin{frame}
+\frametitle{挑战与机遇并存}
+\begin{columns}
+\begin{column}{0.48\textwidth}
+\begin{block}{面临挑战}
+\begin{itemize}
+\item \textbf{应用生态完善}：\\相比Windows/macOS有差距
+\item \textbf{软硬件兼容性}：\\需要进一步优化提升
+\item \textbf{用户习惯适应}：\\需要更好的迁移体验
+\item \textbf{生态重复建设}：\\厂商资源需要更好整合
+\end{itemize}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{发展机遇}
+\begin{itemize}
+\item \textbf{AI技术赋能}：\\大模型带来弯道超车可能
+\item \textbf{政策持续推动}：\\信创产业快速发展
+\item \textbf{市场需求释放}：\\十四五规划收官之年需求旺盛
+\item \textbf{开源社区活跃}：\\全球协作创新模式
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+
+\begin{alertblock}{创新实践}
+\begin{itemize}
+\item 统信软件推出UOS AI，探索操作系统与AI融合
+\item 麒麟软件发布工业操作系统，拓展应用场景
+\item 中国电子计划投入百亿元支持操作系统发展
+\end{itemize}
+\end{alertblock}
+\end{frame}
+
+\begin{frame}
+\frametitle{未来发展趋势展望}
+\begin{block}{技术发展趋势}
+\begin{itemize}
+\item \textbf{智能化}：操作系统与AI技术深度融合，实现自我优化
+\item \textbf{开源化}：开源社区成为技术创新的重要模式
+\item \textbf{融合化}：适应多元计算场景，实现技术融合创新
+\end{itemize}
+\end{block}
+
+\begin{exampleblock}{产业发展预测}
+\begin{itemize}
+\item 软件产业规模年复合增长率12\%-15\%
+\item 2025年产业规模突破15万亿元
+\item 2028年有望突破20万亿元
+\end{itemize}
+\end{exampleblock}
+
+\begin{alertblock}{战略方向}
+\begin{itemize}
+\item 从``功能性支撑平台''向``智能型链接基座''转型
+\item 加大研发投入，探索与人工智能技术结合
+\item 建立统一行业标准和接口规范，提升适配效率
+\end{itemize}
+\end{alertblock}
+\end{frame}
+
+\section{总结展望}
+\begin{frame}
+\frametitle{总结与展望}
+\begin{block}{当前成就总结}
+\begin{itemize}
+\item \textbf{技术成熟度}：从不可用、可用走向好用阶段
+\item \textbf{市场占有率}：在关键领域形成规模化应用
+\item \textbf{生态完善度}：软硬件适配数量持续快速增长
+\item \textbf{可靠性验证}：支撑国家重大工程，超10万小时零故障运行
+\end{itemize}
+\end{block}
+
+\begin{exampleblock}{未来发展展望}
+\begin{itemize}
+\item ``十五五''期间国产软硬件走向成熟发展之路
+\item 操作系统与AI、云计算等新技术深度融合
+\item 从技术追赶到创新引领的战略转变
+\end{itemize}
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}
+\centering
+\Large
+\textbf{谢谢聆听！}\\
+\vspace{1em}
+问题与讨论
+\end{frame}
+
+\end{document}

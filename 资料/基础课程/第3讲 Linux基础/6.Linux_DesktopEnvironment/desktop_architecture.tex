@@ -1,0 +1,127 @@
+\documentclass[tikz,border=3mm]{standalone}
+\usepackage{ctex}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows,positioning,calc,backgrounds}
+
+% 定义颜色
+\definecolor{hardware}{RGB}{141, 180, 226}
+\definecolor{display}{RGB}{174, 214, 174}
+\definecolor{displaymanager}{RGB}{174, 214, 214}
+\definecolor{window}{RGB}{214, 214, 174}
+\definecolor{desktop}{RGB}{214, 174, 174}
+\definecolor{application}{RGB}{226, 174, 214}
+
+\begin{document}
+\begin{tikzpicture}[
+    layer/.style={rectangle, minimum width=10cm, minimum height=1.5cm,
+                 text centered, draw=black, thick, rounded corners=0.3cm,
+                 text width=9cm, align=center},
+    arrow/.style={-stealth, thick, line width=1.5pt},
+]
+
+% 绘制各层 - 增加显示管理器层
+\node (app) [layer, fill=application!60, minimum height=1.8cm]
+    {\textbf{应用程序层} \linebreak 用户应用程序 (Firefox, LibreOffice, GIMP等)};
+
+\node (de) [layer, fill=desktop!60, minimum height=1.8cm]
+    at (0,-2.2) {\textbf{桌面环境}\linebreak GNOME, KDE Plasma, Xfce等};
+
+\node (wm) [layer, fill=window!60, minimum height=1.8cm]
+    at (0,-4.4) {\textbf{窗口管理器/合成器} \linebreak Mutter, KWin, i3等};
+
+% 新增显示管理器层
+\node (dm) [layer, fill=displaymanager!60, minimum height=1.8cm]
+    at (0,-6.6) {\textbf{显示管理器}\linebreak GDM, SDDM, LightDM等};
+
+\node (ds) [layer, fill=display!60, minimum height=1.8cm]
+    at (0,-8.8) {\textbf{显示服务器}\linebreak Wayland, X11};
+
+\node (hw) [layer, fill=hardware!60, minimum height=1.8cm]
+    at (0,-11.0) {\textbf{硬件抽象层}\linebreak 内核(DRM/KMS), 设备驱动, 固件};
+
+% 绘制连接箭头
+\draw[arrow] (hw.north) -- (ds.south)
+    node[midway, left, font=\scriptsize, xshift=-0.8cm] {硬件资源访问}
+    node[midway, right, font=\scriptsize, xshift=0.8cm] {输入事件传递};
+
+\draw[arrow] (ds.north) -- (dm.south)
+    node[midway, left, font=\scriptsize, xshift=-0.8cm] {显示输出管理}
+    node[midway, right, font=\scriptsize, xshift=0.8cm] {认证服务};
+
+\draw[arrow] (dm.north) -- (wm.south)
+    node[midway, left, font=\scriptsize, xshift=-0.8cm] {会话启动}
+    node[midway, right, font=\scriptsize, xshift=0.8cm] {用户环境配置};
+
+\draw[arrow] (wm.north) -- (de.south)
+    node[midway, left, font=\scriptsize, xshift=-0.8cm] {窗口管理协议}
+    node[midway, right, font=\scriptsize, xshift=0.8cm] {用户交互事件};
+
+\draw[arrow] (de.north) -- (app.south)
+    node[midway, left, font=\scriptsize, xshift=-0.8cm] {桌面服务集成}
+    node[midway, right, font=\scriptsize, xshift=0.8cm] {应用程序框架};
+
+% 更新层间交互说明
+\node (interaction) [draw=gray!50, fill=gray!10, rounded corners=0.2cm,
+                    text width=12cm, align=center, font=\scriptsize,
+                    below right] at (-5,-12.5) {
+    \textbf{架构交互流程示例：系统启动到用户登录} \\
+    硬件抽象层 → 显示服务器 → 显示管理器 → 窗口管理器 → 桌面环境 → 应用程序层
+};
+
+% 更新组件示例框
+\begin{scope}[on background layer]
+    \draw[fill=application!20, draw=application!40, rounded corners=0.2cm]
+        (-4.8,0.5) rectangle (4.8,-0.5);
+    \node[text width=4cm, font=\tiny, align=center] at (-2.5,0)
+        {GTK/Qt应用\\Electron应用\\命令行工具};
+
+    \draw[fill=desktop!20, draw=desktop!40, rounded corners=0.2cm]
+        (-4.8,-1.7) rectangle (4.8,-2.7);
+    \node[text width=4cm, font=\tiny, align=center] at (-2.5,-2.2)
+        {文件管理器\\系统设置\\面板组件};
+
+    \draw[fill=window!20, draw=window!40, rounded corners=0.2cm]
+        (-4.8,-3.9) rectangle (4.8,-4.9);
+    \node[text width=4cm, font=\tiny, align=center] at (-2.5,-3.9)
+        {窗口装饰\\合成效果\\工作区管理};
+
+    % 新增显示管理器示例框
+    \draw[fill=displaymanager!20, draw=displaymanager!40, rounded corners=0.2cm]
+        (-4.8,-6.1) rectangle (4.8,-7.1);
+    \node[text width=4cm, font=\tiny, align=center] at (-2.5,-6.6)
+        {登录界面\\会话管理\\用户认证};
+
+    \draw[fill=display!20, draw=display!40, rounded corners=0.2cm]
+        (-4.8,-8.3) rectangle (4.8,-9.3);
+    \node[text width=4cm, font=\tiny, align=center] at (-2.5,-8.8)
+        {X11/Wayland协议\\输入处理\\显示管理};
+
+    \draw[fill=hardware!20, draw=hardware!40, rounded corners=0.2cm]
+        (-4.8,-10.5) rectangle (4.8,-11.5);
+    \node[text width=4cm, font=\tiny, align=center] at (-2.5,-11.0)
+        {显卡驱动\\输入设备驱动\\内核子系统};
+\end{scope}
+
+% 更新标题
+\node[above of=app, yshift=0.8cm, font=\Large\bfseries]
+    {Linux桌面系统六层架构};
+
+% 注释掉显示管理器说明框
+% \node (dm_note) [draw=blue!50, fill=blue!10, rounded corners=0.3cm,
+%                 text width=8cm, align=left, font=\footnotesize,
+%                 right of=dm, xshift=5.5cm] {
+%     \textbf{显示管理器功能：}
+%     \begin{itemize}
+%         \item 提供图形化登录界面
+%         \item 管理用户认证和会话
+%         \item 支持多用户同时登录
+%         \item 配置自动登录选项
+%         \item 选择桌面环境会话
+%     \end{itemize}
+% };
+
+% 注释掉连接线到说明框
+% \draw[dashed, blue!50, thick] (dm.east) -- (dm_note.west);
+
+\end{tikzpicture}
+\end{document}

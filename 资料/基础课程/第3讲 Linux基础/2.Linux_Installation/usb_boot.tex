@@ -1,0 +1,318 @@
+%\documentclass[UTF8,aspectratio=169]{beamer}
+\documentclass[presentation, bigger]{beamer}
+\usepackage[UTF8]{ctex}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+% Beamer主题设置
+%\usetheme{Berlin}
+\usetheme{Madrid}
+\usecolortheme{dolphin}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{caption}[numbered]
+
+% 代码列表样式
+\lstset{
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!50!black},
+    stringstyle=\color{red},
+    frame=single,
+    breaklines=true,
+    postbreak=\raisebox{0ex}[0ex][0ex]{\ensuremath{\hookrightarrow}},
+    tabsize=4
+}
+
+% 标题页信息
+\title{EndeavourOS安装介质制作指南}
+\subtitle{创建可启动USB安装盘}
+\author{邵 峰}
+\institute{计算机与人工智能学院}
+\date{\today}
+
+\begin{document}
+
+% 标题页
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% 目录页
+\begin{frame}{课程目录}
+    \tableofcontents
+\end{frame}
+
+% 第一节：概述
+\section{安装介质制作概述}
+\begin{frame}{安装介质的重要性}
+    \begin{block}{为什么需要正确的安装介质？}
+        \begin{itemize}
+            \item 确保系统能够正常启动和安装
+            \item 避免因制作工具不当导致的启动失败
+            \item 提高安装成功率和稳定性
+            \item 节省故障排查时间
+        \end{itemize}
+    \end{block}
+
+    \begin{alertblock}{重要提醒}
+        错误的制作方法可能导致分区标签被修改，从而引起启动失败。选择正确的工具至关重要！
+    \end{alertblock}
+\end{frame}
+
+% 第二节：工具下载链接
+\section{工具下载链接}
+\begin{frame}{主要工具下载地址}
+    \textbf{Windows平台工具：}
+    \begin{itemize}
+        \item \href{https://rufus.ie/}{Rufus} - 功能强大的USB启动盘制作工具
+        \item \href{https://sourceforge.net/projects/usbwriter/}{USBWriter} - 简单易用的USB写入工具
+        \item \href{https://www.ventoy.net/cn/index.html}{Ventoy} - 多系统启动U盘制作工具
+    \end{itemize}
+
+    \textbf{Linux平台工具：}
+    \begin{itemize}
+        \item Ventoy: \texttt{yay -S ventoy-bin} (AUR)
+        \item Popsicle: \texttt{yay -S popsicle-bin} (AUR)
+        \item ImageWriter: \texttt{yay -S imagewriter} (AUR)
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{跨平台工具下载}
+    \textbf{跨平台工具：}
+    \begin{itemize}
+        \item \href{https://www.ventoy.net/cn/index.html}{Ventoy} - 支持Windows/Linux/macOS
+        \item \href{https://github.com/pop-os/popsicle}{Popsicle} - Pop OS开发的USB烧录工具
+        \item \href{https://gitlab.com/bztsrc/usbimager}{USBImager} - 轻量级跨平台工具
+    \end{itemize}
+
+    \textbf{EndeavourOS官方资源：}
+    \begin{itemize}
+        \item \href{https://endeavouros.com/latest-release/}{最新ISO下载}
+        \item \href{https://endeavouros.com/}{官方网站}
+        \item \href{https://forum.endeavouros.com/}{社区论坛}
+    \end{itemize}
+\end{frame}
+
+% 第三节：不推荐的工具
+\section{不推荐的制作工具}
+\begin{frame}{应避免使用的工具}
+    \textbf{这些工具可能修改分区标签导致启动失败：}
+    \begin{itemize}
+        \item UNetbootin - \href{https://unetbootin.github.io/}{官网}
+        \item Linux Live USB Creator - \href{https://www.linuxliveusb.com/}{官网}
+        \item Universal USB Installer - \href{https://www.pendrivelinux.com/universal-usb-installer-easy-as-1-2-3/}{官网}
+        \item Live USB Creator
+        \item Etcher（存在隐私问题，且近期有兼容性问题）- \href{https://www.balena.io/etcher/}{官网}
+    \end{itemize}
+
+    \begin{exampleblock}{原因分析}
+        这些工具可能改变ISO镜像中的分区标签，导致引导程序无法正确识别启动分区，从而造成启动失败。
+    \end{exampleblock}
+\end{frame}
+
+% 第四节：推荐的工具和方法
+\section{推荐的制作方法}
+\begin{frame}{推荐的工具列表}
+    \textbf{安全可靠的选择：}
+    \begin{itemize}
+        \item \textbf{dd命令}：Linux原生，最可靠
+        \item \textbf{\href{https://rufus.ie/}{Rufus}}：Windows平台最佳选择
+        \item \textbf{\href{https://www.ventoy.net/cn/index.html}{Ventoy}}：多功能启动盘制作工具
+        \item \textbf{\href{https://github.com/SUSE/studio-imagewriter}{SUSE Studio Image Writer}}：跨平台工具
+        \item \textbf{\href{https://github.com/pop-os/popsicle}{Popsicle}}：并行烧录多个USB设备
+        \item \textbf{GNOME磁盘工具}：GNOME桌面环境内置
+    \end{itemize}
+\end{frame}
+
+% 第五节：命令行方法
+\section{命令行制作方法}
+\begin{frame}[fragile]{使用dd命令（Linux/Mac）}
+    \textbf{步骤1：识别USB设备}
+    \begin{lstlisting}[language=bash]
+# 查看所有连接的存储设备
+sudo fdisk -l
+
+# 或使用lsblk命令
+lsblk -f
+    \end{lstlisting}
+
+    \textbf{步骤2：卸载USB设备}
+    \begin{lstlisting}[language=bash]
+# 确保设备未被挂载
+sudo umount /dev/sdX
+    \end{lstlisting}
+
+    \begin{alertblock}{重要提示}
+        请将\verb|/dev/sdX|替换为您的实际设备路径（如\verb|/dev/sdb|），注意不要包含分区号！
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}[fragile]{dd命令详细用法}
+    \textbf{推荐命令：}
+    \begin{lstlisting}[language=bash]
+sudo dd bs=4M if=/path/to/endeavouros-x86_64.iso \
+of=/dev/sdX conv=fsync oflag=direct status=progress
+    \end{lstlisting}
+
+    \textbf{参数说明：}
+    \begin{itemize}
+        \item \verb|bs=4M|：设置块大小为4MB，提高写入速度
+        \item \verb|if=|：输入文件（ISO镜像路径）
+        \item \verb|of=|：输出设备（USB设备路径）
+        \item \verb|conv=fsync|：确保数据完全写入
+        \item \verb|oflag=direct|：使用直接I/O模式
+        \item \verb|status=progress|：显示进度信息
+    \end{itemize}
+\end{frame}
+
+% 第六节：图形界面工具
+\section{图形界面工具}
+\begin{frame}[fragile]{Ventoy - 多功能启动工具}
+    \textbf{Ventoy特点：}
+    \begin{itemize}
+        \item 无需重复格式化USB设备
+        \item 支持多个ISO文件同时存放
+        \item 提供启动菜单选择要启动的系统
+        \item 支持ISO/WIM/IMG/VHD(x)/EFI等多种格式
+    \end{itemize}
+
+    \textbf{下载地址：\href{https://www.ventoy.net/cn/download.html}{Ventoy下载页面}}
+
+    \textbf{安装方法：}
+    \begin{lstlisting}[language=bash]
+# 从AUR安装
+yay -S ventoy-bin
+    \end{lstlisting}
+
+    \begin{exampleblock}{注意事项}
+        当前版本可能需要使用GRUB2模式才能正常启动EndeavourOS ISO，请确保使用最新版本。
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}[fragile]{其他GUI工具下载}
+    \textbf{Popsicle（推荐）：}
+    \begin{itemize}
+        \item 用Rust编写，支持并行烧录多个设备
+        \item 下载：\href{https://github.com/pop-os/popsicle/releases}{GitHub Releases}
+        \item 安装命令：\texttt{yay -S popsicle-bin}
+    \end{itemize}
+
+    \textbf{GNOME磁盘工具：}
+    \begin{itemize}
+        \item 通常随GNOME桌面环境预装
+        \item 或通过包管理器安装：\texttt{sudo apt install gnome-disk-utility}
+    \end{itemize}
+
+    \textbf{ImageWriter：}
+    \begin{itemize}
+        \item 下载：\href{https://github.com/openSUSE/imagewriter}{GitHub项目页}
+        \item 安装命令：\texttt{yay -S imagewriter}
+    \end{itemize}
+\end{frame}
+
+% 第七节：Windows平台工具
+\section{Windows平台工具}
+\begin{frame}{Rufus（Windows推荐）}
+    \textbf{下载地址：\href{https://rufus.ie/}{rufus.ie}}
+
+    \textbf{使用步骤：}
+    \begin{enumerate}
+        \item 下载并运行Rufus
+        \item 选择目标USB设备
+        \item 点击"选择"按钮找到EndeavourOS ISO文件
+        \item 保持所有设置默认
+        \item 点击"开始"按钮
+    \end{enumerate}
+
+    \textbf{重要选择：}
+    \begin{itemize}
+        \item 当提示选择ISO或DD模式时，选择\textbf{DD模式}
+        \item 这确保ISO文件不被修改，保持原始格式
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{USBWriter（Windows简易工具）}
+    \textbf{下载地址：\href{https://sourceforge.net/projects/usbwriter/}{SourceForge项目页}}
+
+    \textbf{特点：}
+    \begin{itemize}
+        \item 界面简单，适合初学者
+        \item 无需复杂配置选项
+        \item 自动正确处理分区标签
+    \end{itemize}
+
+    \textbf{使用步骤：}
+    \begin{enumerate}
+        \item 下载USBWriter for Windows
+        \item 运行程序，点击"浏览"选择ISO文件
+        \item 选择目标USB设备
+        \item 点击"写入"按钮
+    \end{enumerate}
+\end{frame}
+
+% 第八节：资源汇总
+\section{资源汇总}
+\begin{frame}{所有工具下载链接汇总}
+    \begin{block}{Windows工具}
+        \begin{itemize}
+            \item \href{https://rufus.ie/}{Rufus} - 推荐使用
+            \item \href{https://sourceforge.net/projects/usbwriter/}{USBWriter} - 简单易用
+            \item \href{https://www.ventoy.net/cn/index.html}{Ventoy} - 多功能启动
+        \end{itemize}
+    \end{block}
+
+    \begin{block}{Linux工具}
+        \begin{itemize}
+            \item Ventoy: \texttt{yay -S ventoy-bin}
+            \item Popsicle: \texttt{yay -S popsicle-bin}
+            \item 内置工具: dd命令, GNOME磁盘工具
+        \end{itemize}
+    \end{block}
+
+    \begin{block}{官方资源}
+        \begin{itemize}
+            \item \href{https://endeavouros.com/latest-release/}{EndeavourOS最新ISO}
+            \item \href{https://forum.endeavouros.com/}{社区支持论坛}
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+% 第九节：总结
+\section{总结与建议}
+\begin{frame}{最佳实践建议}
+    \begin{block}{工具选择建议}
+        \begin{itemize}
+            \item \textbf{初学者}：USBWriter（Windows）或GNOME磁盘工具（Linux）
+            \item \textbf{高级用户}：dd命令（最可靠）或Ventoy（多功能）
+            \item \textbf{多系统需求}：Ventoy（支持多个ISO文件）
+        \end{itemize}
+    \end{block}
+
+    \begin{alertblock}{安全提醒}
+        \begin{itemize}
+            \item 始终备份重要数据
+            \item 三次检查设备路径后再执行写入命令
+            \item 使用最新版本的工具和ISO文件
+            \item 从官方渠道下载工具和系统镜像
+        \end{itemize}
+    \end{alertblock}
+\end{frame}
+
+% 结束页
+\begin{frame}
+    \centering
+    \Huge
+    感谢聆听！\\
+    \vspace{1cm}
+    \large
+    问题与讨论
+    \vspace{0.5cm}
+
+    \normalsize
+    所有工具链接已汇总，请访问相应官网下载最新版本
+\end{frame}
+
+\end{document}

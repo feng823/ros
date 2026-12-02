@@ -1,0 +1,279 @@
+\documentclass[10pt,xcolor=dvipsnames]{beamer}
+\usepackage[UTF8,noindent]{ctex}
+\usepackage{graphicx}
+\usepackage{color}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{tikz}
+\usetikzlibrary{positioning, shapes.geometric}
+
+% 设置代码样式
+\lstset{
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!60!black},
+    stringstyle=\color{red},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    frame=single,
+    breaklines=true,
+    tabsize=2,
+    backgroundcolor=\color{gray!5}
+}
+
+% 设置主题
+\usetheme{Madrid}
+\usecolortheme{dolphin}
+
+% 设置标题
+\title{Linux 文件系统详解}
+\subtitle{结构、特性与核心概念}
+\author{邵峰}
+\institute{计算机与人工智能学院}
+\date{\today}
+
+\begin{document}
+
+% 标题页
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% 目录页
+\begin{frame}{目录}
+    \tableofcontents
+\end{frame}
+
+\section{Linux 文件系统概述}
+\begin{frame}{Linux 文件系统概述}
+    \begin{block}{什么是文件系统？}
+        文件系统是操作系统用于明确存储设备上文件的组织方法和数据结构，负责文件的存储、检索、更新和保护。
+    \end{block}
+
+    \begin{itemize}
+        \item 一切皆文件：硬件设备、进程信息等都表现为文件
+        \item 树状结构：单一的目录结构，从根目录（/）开始
+        \item 支持多种文件系统类型：Ext4, XFS, Btrfs, ZFS等
+        \item 虚拟文件系统（VFS）：提供统一访问接口
+    \end{itemize}
+\end{frame}
+
+\section{文件系统层次结构标准（FHS）}
+\begin{frame}{FHS：标准的目录结构}
+    \begin{figure}[ht]
+        \centering
+        \begin{tikzpicture}[
+            node distance=1cm and 0.5cm,
+            dirnode/.style={rectangle, rounded corners=3pt, draw=blue!50, fill=blue!10, thick, minimum width=2cm, align=center}
+            ]
+            \node[dirnode] (root) {/ (根目录)};
+
+            % 第一级目录
+            \node[dirnode, below left=of root] (bin) {/bin};
+            \node[dirnode, below=of root] (etc) {/etc};
+            \node[dirnode, below right=of root] (home) {/home};
+            \node[dirnode, below=of bin] (usr) {/usr};
+            \node[dirnode, below=of home] (var) {/var};
+            \node[dirnode, below=of etc] (boot) {/boot};
+
+            % 连接线
+            \draw[->, thick] (root) -- (bin);
+            \draw[->, thick] (root) -- (etc);
+            \draw[->, thick] (root) -- (home);
+            \draw[->, thick] (root) -- (usr);
+            \draw[->, thick] (root) -- (var);
+            \draw[->, thick] (root) -- (boot);
+        \end{tikzpicture}
+        \caption{Linux 文件系统层次结构}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{核心目录功能}
+    \begin{table}[ht]
+        \scriptsize
+        \begin{tabular}{p{0.25\textwidth}p{0.7\textwidth}}
+            \toprule
+            \textbf{目录} & \textbf{主要功能} \\
+            \midrule
+            /bin & 存放系统基本命令（二进制可执行文件） \\
+            /etc & 系统配置文件存放目录 \\
+            /home & 普通用户的家目录 \\
+            /root & root用户的家目录 \\
+            /usr & 用户程序与只读数据 \\
+            /var & 存放经常变化的文件（日志、缓存等） \\
+            /tmp & 临时文件目录 \\
+            /boot & 系统启动文件 \\
+            /dev & 设备文件目录 \\
+            /proc & 虚拟文件系统，提供内核和进程信息 \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+\end{frame}
+
+\section{文件系统核心组件}
+\begin{frame}{文件系统核心概念}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Inode 结构}
+                \begin{itemize}
+                    \item 每个文件对应一个inode
+                    \item 存储文件的元数据
+                    \item 权限、所有者、大小、时间戳
+                    \item 不包含文件名
+                \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \begin{block}{数据块（Block）}
+                \begin{itemize}
+                    \item 实际存储文件内容的基本单位
+                    \item 块大小可配置（1K, 2K, 4K）
+                    \item 影响磁盘利用率和性能
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.5cm}
+    \begin{block}{超级块（Superblock）}
+        记录整个文件系统的整体信息，包括inode和block的总量、使用情况等。
+    \end{block}
+\end{frame}
+
+\section{常见文件系统类型}
+\begin{frame}{主流文件系统比较}
+    \begin{columns}[T]
+        \begin{column}{0.32\textwidth}
+            \begin{block}{Ext4}
+                最常用
+                \begin{itemize}
+                    \item 日志功能
+                    \item 最大支持1EB
+                    \item 向后兼容
+                \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.32\textwidth}
+            \begin{block}{XFS}
+                高性能
+                \begin{itemize}
+                    \item 大文件优化
+                    \item 高并发
+                    \item 在线调整大小
+                \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.32\textwidth}
+            \begin{block}{Btrfs}
+                先进功能
+                \begin{itemize}
+                    \item 写时复制
+                    \item 快照功能
+                    \item 数据校验
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\section{虚拟文件系统（VFS）}
+\begin{frame}[fragile]{虚拟文件系统（VFS）}
+    \begin{block}{VFS 的作用与意义}
+        VFS为应用程序提供统一的操作接口，屏蔽不同文件系统的实现差异，使Linux能同时支持多种文件系统。
+    \end{block}
+
+    \begin{figure}[ht]
+        \centering
+        \begin{tikzpicture}[
+            app/.style={rectangle, draw=green!50, fill=green!10, minimum width=2.5cm, minimum height=0.8cm},
+            vfs/.style={rectangle, draw=blue!50, fill=blue!10, minimum width=3cm, minimum height=0.8cm},
+            fs/.style={rectangle, draw=red!50, fill=red!10, minimum width=2.5cm, minimum height=0.8cm}
+            ]
+            \node[app] (app1) {应用程序};
+            \node[vfs, below=0.5cm of app1] (vfs) {虚拟文件系统（VFS）};
+
+            \node[fs, below left=0.5cm and 0.2cm of vfs] (ext4) {Ext4};
+            \node[fs, below=0.5cm of vfs] (xfs) {XFS};
+            \node[fs, below right=0.5cm and 0.2cm of vfs] (btrfs) {Btrfs};
+
+            \draw[->] (app1) -- (vfs);
+            \draw[->] (vfs) -- (ext4);
+            \draw[->] (vfs) -- (xfs);
+            \draw[->] (vfs) -- (btrfs);
+        \end{tikzpicture}
+        \caption{VFS 架构示意图}
+    \end{figure}
+\end{frame}
+
+\section{文件系统管理与实践}
+\begin{frame}[fragile]{常用管理命令}
+    \begin{exampleblock}{查看磁盘空间}
+        \begin{lstlisting}[language=bash]
+# 查看磁盘使用情况
+df -h
+
+# 查看目录大小
+du -sh /home/*
+
+# 检查文件系统
+fsck /dev/sda1
+        \end{lstlisting}
+    \end{exampleblock}
+
+    \begin{exampleblock}{挂载文件系统}
+        \begin{lstlisting}[language=bash]
+# 挂载设备
+mount /dev/sdb1 /mnt/data
+
+# 自动挂载
+/dev/sdb1 /mnt/data ext4 defaults 0 0
+        \end{lstlisting}
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}{最佳实践建议}
+    \begin{alertblock}{重要建议}
+        \begin{itemize}
+            \item 为 /home 创建独立分区：便于系统升级和重装
+            \item 根据用途选择文件系统：
+                \begin{itemize}
+                    \item 桌面系统：Ext4（稳定）
+                    \item 服务器：XFS（性能）
+                    \item 数据备份：Btrfs（快照）
+                \end{itemize}
+            \item 定期检查磁盘空间
+            \item 重要数据定期备份
+            \item 使用日志文件系统：提高可靠性
+        \end{itemize}
+    \end{alertblock}
+\end{frame}
+
+\section{总结}
+\begin{frame}{关键要点回顾}
+    \begin{itemize}
+        \item Linux 文件系统采用树状目录结构，从根目录（/）开始
+        \item FHS标准定义了目录结构的规范性
+        \item 通过inode和数据块管理文件
+        \item 支持多种文件系统类型，各有适用场景
+        \item 虚拟文件系统（VFS）提供了统一的访问接口
+        \item 合理的分区规划和文件系统选择很重要
+    \end{itemize}
+
+    \begin{block}{学习建议}
+        多使用命令行工具实践，理解不同文件系统的特性与优劣，关注文件系统的发展与新特性。
+    \end{block}
+\end{frame}
+
+\begin{frame}{Q \& A}
+    \begin{center}
+        \Huge 谢谢！\\
+        \vspace{1cm}
+        \large 问题与讨论
+    \end{center}
+\end{frame}
+
+\end{document}

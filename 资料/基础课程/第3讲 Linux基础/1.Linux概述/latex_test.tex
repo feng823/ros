@@ -1,0 +1,48 @@
+\documentclass{beamer}
+\usetheme{Madrid}                % 使用Madrid主题（简洁蓝白风格）
+\usecolortheme{seahorse}         % 加载seahorse颜色主题（柔和灰阶）
+\usepackage{ctex}
+
+% 定义自定义颜色
+\definecolor{myblue}{RGB}{0, 102, 153}    % 深海蓝
+\definecolor{myorange}{HTML}{FF7E67}     % 橙红
+\definecolor{mygreen}{HTML}{789A5B}      % 森林绿
+
+% 修改block配色
+\setbeamercolor{block title}{fg=white, bg=myblue}          % 默认块标题：白字蓝底
+\setbeamercolor{block body}{bg=myblue, fg=black}           % 默认块正文：黑字蓝底（浅蓝）
+\setbeamercolor{block title alerted}{fg=white, bg=myorange}% 强调块标题：白字橙红底
+\setbeamercolor{block body alerted}{bg=myorange, fg=black} % 强调块正文：黑字橙红底
+\setbeamercolor{block title example}{fg=white, bg=mygreen} % 示例块标题：白字绿底
+\setbeamercolor{block body example}{bg=mygreen, fg=black}  % 示例块正文：黑字绿底
+
+% 修改block样式（圆角+阴影）
+\setbeamertemplate{blocks}[rounded][shadow=true]
+
+% 标题页设置
+\title{Beamer Block配色教程}
+\author{作者姓名}
+\institute{机构名称}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{frame}{默认Block示例}
+\begin{block}{这是一个默认块}
+默认块的内容，背景色为深海蓝，标题为白字。
+\end{block}
+\end{frame}
+
+\begin{frame}{强调Block示例}
+\begin{alertblock}{这是一个强调块}
+强调块的内容，背景色为橙红，用于突出重要信息。
+\end{alertblock}
+\end{frame}
+
+\begin{frame}{示例Block示例}
+\begin{exampleblock}{这是一个示例块}
+示例块的内容，背景色为森林绿，用于展示例子。
+\end{exampleblock}
+\end{frame}
+\end{document}

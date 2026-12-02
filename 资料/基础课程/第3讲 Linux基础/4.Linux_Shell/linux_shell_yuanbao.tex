@@ -1,0 +1,154 @@
+\documentclass{beamer}
+\usetheme{CambridgeUS}
+\usecolortheme{seahorse}
+\usepackage{listings}
+\usepackage{xcolor}
+\lstset{basicstyle=\ttfamily,breaklines=true}
+
+\title{Linux Shell编程基础}
+\subtitle{计算机专业课程}
+\author{XXX}
+\institute{XXX大学计算机学院}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\section{课程概览}
+\begin{frame}{教学目标}
+\begin{itemize}
+\item 掌握Shell基础语法与命令
+\item 理解脚本编写与自动化原理
+\item 培养系统管理与开发能力
+\end{itemize}
+\end{frame}
+
+\section{第一学时：Shell基础}
+\begin{frame}{Shell概述}
+\begin{columns}
+\column{0.5\textwidth}
+\begin{itemize}
+\item Shell类型：Bash/Zsh/Shell
+\item 命令解释器工作原理
+\item 系统启动流程中的Shell
+\end{itemize}
+\column{0.5\textwidth}
+\includegraphics[width=\textwidth]{shell_architecture.png}
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{基本命令操作}
+\begin{lstlisting}[language=bash]
+$ ls -l /home/user  # 文件列表查看
+$ cd ~/Documents    # 目录切换
+$ cp file.txt backup # 文件复制
+$ chmod 755 script.sh # 权限设置
+\end{lstlisting}
+\end{frame}
+
+\section{第二学时：变量与运算符}
+\begin{frame}{变量管理}
+\begin{lstlisting}[language=bash]
+#!/bin/bash
+name="Linux"
+echo "Hello, $name"
+export PATH=$PATH:/usr/local/bin
+\end{lstlisting}
+
+\begin{block}{特殊变量}
+\begin{itemize}
+\item \texttt{\$HOME}：用户主目录
+\item \texttt{\$PATH}：命令搜索路径
+\item \texttt{\$?}：上一命令状态码
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{运算符应用}
+\begin{table}[h]
+\centering
+\begin{tabular}{lll}
+\toprule
+类型 & 符号 & 示例 \\
+\midrule
+算术 & \$(( )) & \texttt{echo \$((2+3))} \\
+比较 & [ ] & \texttt{[ 5 -gt 3 ]} \\
+逻辑 & \&\& \textbar\textbar & \texttt{if [ ] \&\& [ ]} \\
+\bottomrule
+\end{tabular}
+\caption{常用运算符示例}
+\end{table}
+\end{frame}
+
+\section{第三学时：流程控制}
+\begin{frame}{条件判断}
+\begin{lstlisting}[language=bash]
+if [ -f "$file" ]; then
+    echo "文件存在"
+elif [ -d "$dir" ]; then
+    echo "目录存在"
+else
+    echo "路径无效"
+fi
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{循环结构}
+\begin{columns}
+\column{0.45\textwidth}
+\begin{lstlisting}[language=bash]
+for i in {1..5}; do
+    echo "迭代次数: $i"
+done
+
+while [ $count -lt 10 ]; do
+    let count++
+done
+\end{lstlisting}
+
+\column{0.55\textwidth}
+\includegraphics[width=\textwidth]{loop_flowchart.png}
+\end{columns}
+\end{frame}
+
+\section{第四学时：脚本实战}
+\begin{frame}{脚本开发规范}
+\begin{lstlisting}[language=bash]
+#!/bin/bash
+# 脚本标题
+# 作者：XXX
+# 版本：1.0
+
+# 函数定义
+backup_database() {
+    mysqldump -u root db > backup.sql
+}
+
+# 主程序
+backup_database
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{实战案例}
+\begin{block}{日志分析脚本}
+\begin{lstlisting}[language=bash]
+#!/bin/bash
+grep "ERROR" /var/log/syslog | \
+awk '{print $5}' | \
+sort | uniq -c | sort -nr
+\end{lstlisting}
+\end{block}
+\end{frame}
+
+\begin{frame}{课程总结}
+\begin{itemize}
+\item Shell是系统管理的核心工具
+\item 掌握脚本编写提升运维效率
+\item 持续练习是掌握关键
+\end{itemize}
+\end{frame}
+
+\end{document}
